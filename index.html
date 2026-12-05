@@ -54,6 +54,8 @@
   .card h3{font-size:19px;margin-bottom:6px}
   .card p{color:var(--muted);font-size:15px;margin-bottom:12px}
   .soon{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+  .shots{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
+  .shots img{width:190px;border-radius:14px;border:1px solid var(--line);scroll-snap-align:start;flex:0 0 auto}
   .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
   .tier{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center}
   .tier b{font-size:32px;display:block;margin:6px 0}
@@ -104,6 +106,17 @@
     </div>
   </div>
 
+  <div class="shots" aria-label="ThreatForge app screenshots">
+    <img src="images/threatforge-shot-1.jpg" alt="ThreatForge welcome screen: practice real cybersecurity judgment in short, interactive scenarios" loading="lazy">
+    <img src="images/threatforge-shot-2.jpg" alt="ThreatForge How It Works screen: read the scenario, make your call, get instant expert feedback" loading="lazy">
+    <img src="images/threatforge-shot-3.jpg" alt="ThreatForge Start Your First Lab screen with the educational-use acknowledgment" loading="lazy">
+    <img src="images/threatforge-shot-4.jpg" alt="ThreatForge home screen listing the four learning paths: SOC Analyst Foundations, Network and Infrastructure Defense, Threat Response and Remediation, Identity and Cloud Security" loading="lazy">
+    <img src="images/threatforge-shot-5.jpg" alt="ThreatForge learning paths screen showing the SOC Analyst Foundations path and its scenario labs" loading="lazy">
+    <img src="images/threatforge-shot-6.jpg" alt="Suspicious Process Investigation lab intro with learning objectives and a Start Lab button" loading="lazy">
+    <img src="images/threatforge-shot-7.jpg" alt="A ThreatForge lab in progress: a Windows Update process investigation with evidence sources and decision choices" loading="lazy">
+    <img src="images/threatforge-shot-8.jpg" alt="ThreatForge settings screen with Upgrade to Pro, usage stats, and legal pages" loading="lazy">
+  </div>
+
   <h2 style="margin-top:48px">The Forge family</h2>
   <p class="sub">Same judgment-first approach, one app per discipline. Each carries ~100 scenario labs.</p>
   <div class="grid">
@@ -126,6 +139,7 @@
 
 <section class="wrap" id="gumroad">
   <h2>IT Career Help — study bundles</h2>
+  <p class="sub">Forge Labs builds the training apps; IT Career Help is our career-guidance side — same team, two doors.</p>
   <p class="sub">Our Gumroad line of certification study products: practice questions, study guides, and exam prep bundles.</p>
   <div class="grid">
     <div class="card"><h3>Security+ Free Starter Pack</h3><p>Start free — sample the full Security+ prep system.</p><a href="https://itcareers.gumroad.com/l/tlnwp">Get it free →</a></div>
