@@ -61,9 +61,9 @@
   .tier b{font-size:32px;display:block;margin:6px 0}
   .tier span{color:var(--muted);font-size:14px}
   .tier.hot{border-color:var(--ember)}
-  .signup{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:32px;text-align:center}
-  .signup form{margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  .signup input{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:12px 16px;font-size:16px;min-width:260px}
+  #contact{text-align:center}
+  .airtable-embed:not([hidden]){display:block;width:100%;height:960px;border:1px solid var(--line);border-radius:12px;margin-top:16px}
+  @media(max-width:720px){.airtable-embed:not([hidden]){height:1080px}}
   .note{color:var(--muted);font-size:14px}
   footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px;text-align:center}
   @media(max-width:720px){.feature{grid-template-columns:1fr}.hero h1{font-size:32px}.nav nav{display:none}}
@@ -151,10 +151,24 @@
 </section>
 
 <section class="wrap" id="contact">
-  <div class="signup">
-    <h2>Contact Us</h2>
-    <iframe class="airtable-embed" src="https://airtable.com/embed/appl2qNmrLKlW945G/shr8N7rTdXwEMBNPc" title="Contact Forge Labs form" frameborder="0" width="100%" height="560" style="background: transparent; border: 1px solid var(--line); border-radius: 12px; margin-top: 20px;"></iframe>
-  </div>
+  <h2>Contact Us</h2>
+  <a href="https://airtable.com/appl2qNmrLKlW945G/shr8N7rTdXwEMBNPc">Open the contact form on Airtable</a>
+  <iframe class="airtable-embed" data-src="https://airtable.com/embed/appl2qNmrLKlW945G/shr8N7rTdXwEMBNPc" title="Contact Forge Labs form" hidden></iframe>
+  <script>
+    // Reserve the form's space, but only request Airtable as visitors approach it.
+    const form = document.querySelector('.airtable-embed');
+    form.hidden = false;
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        form.src = form.dataset.src;
+      }, {rootMargin: '600px 0px'});
+      observer.observe(form);
+    } else {
+      form.src = form.dataset.src;
+    }
+  </script>
 </section>
 
 <footer><div class="wrap">© 2026 Forge Labs · forgelabslearn.com · Rote memory is getting cheaper every year. Judgment isn't.</div></footer>
