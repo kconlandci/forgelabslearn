@@ -37,7 +37,7 @@
   .hero{padding-block:clamp(32px,6vw,72px) clamp(36px,5vw,56px);text-align:center}
   .hero h1{font-size:44px;line-height:1.15;font-weight:800;max-width:760px;margin:0 auto 16px}
   .hero h1 em{display:block;font-style:normal;color:var(--ember)}
-  .hero p{color:var(--muted);font-size:19px;max-width:640px;margin:0 auto 28px}
+  .hero p{color:var(--muted);text-wrap:balance;font-size:19px;max-width:640px;margin:0 auto 28px}
   .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
   .btn{display:inline-block;background:var(--ember);color:#14100c;font-weight:700;padding:13px 26px;border-radius:8px;text-decoration:none;font-size:16px}
   .btn:hover{background:var(--ember2)}
@@ -62,7 +62,8 @@
   .card{display:flex;flex-direction:column;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
   .card h3{font-size:19px;margin-bottom:6px}
   .card p{color:var(--muted);font-size:15px;margin-bottom:12px}
-  .card a,.soon{margin-top:auto}
+  .card .cost,.soon{margin-top:auto}
+  .cost strong{color:var(--text);font-size:18px}
   .card a{padding-block:8px}
   .soon{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
   .shots{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;margin-top:20px;padding-bottom:14px;scroll-snap-type:x mandatory;scrollbar-color:var(--muted) var(--panel)}
@@ -74,7 +75,8 @@
   .tier.hot{border-color:var(--ember)}
   #contact{text-align:center;margin-bottom:48px}
   .airtable-embed:not([hidden]){display:block;width:100%;height:960px;border:1px solid var(--line);border-radius:12px;margin-top:16px}
-  .note{color:var(--muted);font-size:14px}
+  .note{color:var(--muted);font-size:14px;margin-top:14px}
+  .disclaimer{color:var(--muted);font-size:14px;margin-top:20px}
   footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px;text-align:center}
   @media(max-width:980px){
     .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -119,12 +121,12 @@
 <main id="main" tabindex="-1">
 <div class="wrap hero">
   <h1>AI made memorization cheap. <em>Judgment is the skill now.</em></h1>
-  <p>Scenario-based training apps that teach you to make the call — not just recall the answer. Real situations, scored decisions, expert feedback.</p>
+  <p>Practice real-world IT and cybersecurity decisions. Our training apps score your choices and give expert feedback.</p>
   <div class="actions">
     <a class="btn" href="https://play.google.com/store/apps/details?id=com.threatforge.app">Get ThreatForge on Google Play</a>
     <a class="btn ghost" href="#apps">See all apps</a>
   </div>
-  <div class="note" style="margin-top:14px">Available on Android via Google Play</div>
+  <div class="note">Available on Android via Google Play</div>
 </div>
 
 <section class="wrap" id="apps">
@@ -132,15 +134,14 @@
     <div>
       <span class="badge"><span aria-hidden="true">● </span>LIVE ON GOOGLE PLAY</span>
       <h2>ThreatForge <span>Cybersecurity Judgment Training</span></h2>
-      <p>A phishing email at 4:55 PM. A ransomware note on a production server. An AI-generated incident report that needs your sign-off. Work 101 realistic scenarios and make the same calls a security professional would — including checking an AI's work before you approve it.</p>
+      <p>Make the same calls a security professional would. Handle a phishing email at 4:55 PM or a ransomware note on a production server. Check an AI-generated incident report before signing off.</p>
       <ul>
-        <li>101 scenario labs across 5 domains</li>
+        <li>101 realistic scenario labs across 5 domains</li>
         <li>65 labs free — start immediately</li>
         <li>Instant expert feedback on every decision</li>
         <li>Built for Security+ and CySA+ candidates</li>
       </ul>
-      <p style="margin-top:16px"><a class="btn" href="https://play.google.com/store/apps/details?id=com.threatforge.app">Download ThreatForge</a></p>
-      <p class="note">Available on Android via Google Play</p>
+      <a class="btn" style="margin-top:16px" href="https://play.google.com/store/apps/details?id=com.threatforge.app">Download ThreatForge for Android</a>
     </div>
     <div class="stats">
       <div class="stat"><b>101</b><span>scenario labs</span></div>
@@ -182,16 +183,35 @@
 </section>
 
 <section class="wrap" id="gumroad">
-  <h2>IT Career Help — study bundles</h2>
-  <p class="sub">Forge Labs builds the training apps; IT Career Help is our career-guidance side — same team, two doors.</p>
-  <p class="sub">Practice questions, study guides, and exam prep bundles.</p>
+  <h2>IT Career Help study bundles</h2>
+  <p class="sub">The Forge Labs team also offers career guidance, practice questions, study guides, and exam prep bundles through IT Career Help.</p>
   <div class="grid">
-    <div class="card"><h3>Security+ Free Starter Pack</h3><p>Start free — sample the full Security+ prep system.</p><a href="https://itcareers.gumroad.com/l/tlnwp">Get the free starter pack <span aria-hidden="true">→</span></a></div>
-    <div class="card"><h3>Security+ Complete Prep Bundle</h3><p>The complete SY0-701 Security+ prep system. $59 (normally $76)</p><a href="https://itcareers.gumroad.com/l/dgctg">View Security+ bundle <span aria-hidden="true">→</span></a></div>
-    <div class="card"><h3>A+ Complete Exam Prep Bundle</h3><p>Full CompTIA A+ prep for both core exams. $49</p><a href="https://itcareers.gumroad.com/l/timep">View A+ bundle <span aria-hidden="true">→</span></a></div>
-    <div class="card"><h3>All-Certs Vault</h3><p>Every IT Career Help product in one vault — all 28 products, which total $341 if bought separately. $129</p><a href="https://itcareers.gumroad.com/l/mgyjac">View All-Certs Vault <span aria-hidden="true">→</span></a></div>
+    <div class="card">
+      <h3>Security+ Free Starter Pack</h3>
+      <p>Sample the full Security+ prep system.</p>
+      <p class="cost"><strong>Free</strong></p>
+      <a href="https://itcareers.gumroad.com/l/tlnwp">Get the starter pack <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="card">
+      <h3>Security+ Complete Prep Bundle</h3>
+      <p>The complete SY0-701 Security+ prep system.</p>
+      <p class="cost"><strong>$59</strong> (normally $76)</p>
+      <a href="https://itcareers.gumroad.com/l/dgctg">View Security+ bundle <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="card">
+      <h3>A+ Complete Exam Prep Bundle</h3>
+      <p>Full CompTIA A+ prep for both core exams.</p>
+      <p class="cost"><strong>$49</strong></p>
+      <a href="https://itcareers.gumroad.com/l/timep">View A+ bundle <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="card">
+      <h3>All-Certs Vault</h3>
+      <p>All 28 IT Career Help products in one vault.</p>
+      <p class="cost"><strong>$129</strong> ($341 separately)</p>
+      <a href="https://itcareers.gumroad.com/l/mgyjac">View All-Certs Vault <span aria-hidden="true">→</span></a>
+    </div>
   </div>
-  <p style="color:var(--muted);font-size:13px;margin-top:20px">These are independent, unofficial educational products. They are not affiliated with or endorsed by CompTIA, Amazon Web Services, or Microsoft.</p>
+  <p class="disclaimer">These are independent, unofficial educational products. They are not affiliated with or endorsed by CompTIA, Amazon Web Services, or Microsoft.</p>
 </section>
 
 <section class="wrap" id="contact">
