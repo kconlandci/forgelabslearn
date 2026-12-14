@@ -24,67 +24,106 @@
   :focus-visible{outline:3px solid var(--ember2);outline-offset:4px}
   .skip-link{position:absolute;top:12px;left:16px;z-index:6;padding:8px 12px;background:var(--bg);transform:translateY(-150%)}
   .skip-link:focus{transform:none}
-  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  html{scroll-padding-top:76px}
+  .wrap{max-width:1060px;margin-inline:auto;padding-inline:20px}
   header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(13,17,23,.92);backdrop-filter:blur(6px);z-index:5}
-  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding-block:8px}
   .brand{font-size:20px;font-weight:800;letter-spacing:.4px}
   .brand span{color:var(--ember)}
-  .nav nav a{color:var(--muted);text-decoration:none;margin-left:22px;font-size:15px}
-  .nav nav a:hover{color:var(--text)}
-  .hero{padding:72px 0 56px;text-align:center}
+  nav{display:flex;flex-wrap:wrap;gap:0 16px}
+  nav a{color:var(--muted);text-decoration:none;padding:11px 4px;font-size:15px}
+  nav a:hover,nav a:focus-visible{color:var(--text);text-decoration:underline}
+  h1,h2,h3{text-wrap:balance;line-height:1.25}
+  .hero{padding-block:clamp(32px,6vw,72px) clamp(36px,5vw,56px);text-align:center}
   .hero h1{font-size:44px;line-height:1.15;font-weight:800;max-width:760px;margin:0 auto 16px}
-  .hero h1 em{font-style:normal;color:var(--ember)}
+  .hero h1 em{display:block;font-style:normal;color:var(--ember)}
   .hero p{color:var(--muted);font-size:19px;max-width:640px;margin:0 auto 28px}
+  .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
   .btn{display:inline-block;background:var(--ember);color:#14100c;font-weight:700;padding:13px 26px;border-radius:8px;text-decoration:none;font-size:16px}
   .btn:hover{background:var(--ember2)}
-  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
-  section{padding:48px 0}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--muted)}
+  .btn.ghost:hover{border-color:var(--ember2);color:var(--ember2)}
+  section+section{margin-top:clamp(40px,6vw,64px)}
   h2{font-size:28px;margin-bottom:8px}
   .sub{color:var(--muted);margin-bottom:28px;max-width:640px}
   .feature{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:32px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
   .badge{display:inline-block;background:rgba(63,185,111,.15);color:var(--green);font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:12px}
-  .feature h2{font-size:26px;margin-bottom:10px}
+  .feature h2{font-size:28px;margin-bottom:14px}
+  .feature h2 span{display:block;font-size:20px;font-weight:600;margin-top:4px}
   .feature p{color:var(--muted);margin-bottom:14px}
   .feature ul{padding-left:1.2em;color:var(--muted)}
   .feature li{margin-bottom:6px}
   .feature li::marker{color:var(--ember)}
-  .stat{background:var(--panel2);border-radius:12px;padding:22px;text-align:center}
+  .stat{background:var(--panel2);border-radius:12px;padding:20px 8px;text-align:center}
   .stat b{display:block;font-size:30px;color:var(--ember2)}
   .stat span{color:var(--muted);font-size:14px}
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .card{display:flex;flex-direction:column;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
   .card h3{font-size:19px;margin-bottom:6px}
   .card p{color:var(--muted);font-size:15px;margin-bottom:12px}
+  .card a,.soon{margin-top:auto}
+  .card a{padding-block:8px}
   .soon{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
-  .shots{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
-  .shots img{width:190px;height:auto;border-radius:14px;border:1px solid var(--line);scroll-snap-align:start;flex:0 0 auto}
-  .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .shots{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;margin-top:20px;padding-bottom:14px;scroll-snap-type:x mandatory;scrollbar-color:var(--muted) var(--panel)}
+  .shots img{width:min(82%,240px);height:auto;border-radius:14px;border:1px solid var(--line);scroll-snap-align:start;flex:0 0 auto}
+  .price{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .tier{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center}
   .tier b{font-size:32px;display:block;margin:6px 0}
   .tier span{color:var(--muted);font-size:14px}
   .tier.hot{border-color:var(--ember)}
-  #contact{text-align:center}
+  #contact{text-align:center;margin-bottom:48px}
   .airtable-embed:not([hidden]){display:block;width:100%;height:960px;border:1px solid var(--line);border-radius:12px;margin-top:16px}
-  @media(max-width:720px){.airtable-embed:not([hidden]){height:1080px}}
   .note{color:var(--muted);font-size:14px}
   footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px;text-align:center}
-  @media(max-width:720px){.feature{grid-template-columns:1fr}.hero h1{font-size:32px}.nav nav{display:none}}
+  @media(max-width:980px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .feature{padding:24px}
+    .tier{padding:20px 12px}
+  }
+  @media(max-width:720px){
+    html{scroll-padding-top:12px}
+    header{position:static}
+    .wrap{padding-inline:16px}
+    .nav{flex-direction:column;padding-bottom:2px}
+    nav{width:100%;max-width:440px;justify-content:space-between;gap:0}
+    nav a{font-size:14px}
+    .nav-detail{display:none}
+    .hero h1{font-size:clamp(27px,8vw,34px)}
+    .hero h1 em{margin-top:6px}
+    .hero p{font-size:17px;margin-bottom:20px}
+    .btn{padding-inline:16px}
+    .feature{grid-template-columns:1fr;padding:20px;gap:16px}
+    .feature h2,h2{font-size:24px}
+    .stats{gap:10px}
+    .stat{padding:12px 6px}
+    .airtable-embed:not([hidden]){height:1080px}
+  }
+  @media(max-width:600px){
+    .price,.grid{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header><div class="wrap nav">
   <div class="brand">FORGE<span>LABS</span></div>
-  <nav><a href="#apps">Apps</a><a href="#pro">Forge Labs Pro</a><a href="#gumroad">Study Bundles</a><a href="#contact">Contact Us</a></nav>
+  <nav>
+    <a href="#apps">Apps</a>
+    <a href="#pro"><span class="nav-detail">Forge Labs </span>Pro</a>
+    <a href="#gumroad">Study Bundles</a>
+    <a href="#contact">Contact<span class="nav-detail"> Us</span></a>
+  </nav>
 </div></header>
 
 <main id="main" tabindex="-1">
 <div class="wrap hero">
-  <h1>AI made memorization cheap.<br><em>Judgment is the skill now.</em></h1>
+  <h1>AI made memorization cheap. <em>Judgment is the skill now.</em></h1>
   <p>Scenario-based training apps that teach you to make the call — not just recall the answer. Real situations, scored decisions, expert feedback.</p>
-  <a class="btn" href="https://play.google.com/store/apps/details?id=com.threatforge.app">Get ThreatForge on Google Play</a>
-  <a class="btn ghost" href="#apps">See all apps</a>
+  <div class="actions">
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.threatforge.app">Get ThreatForge on Google Play</a>
+    <a class="btn ghost" href="#apps">See all apps</a>
+  </div>
   <div class="note" style="margin-top:14px">Available on Android via Google Play</div>
 </div>
 
@@ -92,7 +131,7 @@
   <div class="feature">
     <div>
       <span class="badge"><span aria-hidden="true">● </span>LIVE ON GOOGLE PLAY</span>
-      <h2>ThreatForge — Cybersecurity Judgment Training</h2>
+      <h2>ThreatForge <span>Cybersecurity Judgment Training</span></h2>
       <p>A phishing email at 4:55 PM. A ransomware note on a production server. An AI-generated incident report that needs your sign-off. Work 101 realistic scenarios and make the same calls a security professional would — including checking an AI's work before you approve it.</p>
       <ul>
         <li>101 scenario labs across 5 domains</li>
