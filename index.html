@@ -20,7 +20,10 @@
   }
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55}
-  a{color:var(--ember2)}
+  a{color:var(--ember2);text-underline-offset:.18em}
+  :focus-visible{outline:3px solid var(--ember2);outline-offset:4px}
+  .skip-link{position:absolute;top:12px;left:16px;z-index:6;padding:8px 12px;background:var(--bg);transform:translateY(-150%)}
+  .skip-link:focus{transform:none}
   .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
   header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(13,17,23,.92);backdrop-filter:blur(6px);z-index:5}
   .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
@@ -40,11 +43,11 @@
   .sub{color:var(--muted);margin-bottom:28px;max-width:640px}
   .feature{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:32px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
   .badge{display:inline-block;background:rgba(63,185,111,.15);color:var(--green);font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:12px}
-  .feature h3{font-size:26px;margin-bottom:10px}
+  .feature h2{font-size:26px;margin-bottom:10px}
   .feature p{color:var(--muted);margin-bottom:14px}
-  .feature ul{list-style:none;color:var(--muted)}
-  .feature ul li{margin-bottom:6px}
-  .feature ul li::before{content:"▸ ";color:var(--ember)}
+  .feature ul{padding-left:1.2em;color:var(--muted)}
+  .feature li{margin-bottom:6px}
+  .feature li::marker{color:var(--ember)}
   .stat{background:var(--panel2);border-radius:12px;padding:22px;text-align:center}
   .stat b{display:block;font-size:30px;color:var(--ember2)}
   .stat span{color:var(--muted);font-size:14px}
@@ -70,11 +73,13 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header><div class="wrap nav">
   <div class="brand">FORGE<span>LABS</span></div>
   <nav><a href="#apps">Apps</a><a href="#pro">Forge Labs Pro</a><a href="#gumroad">Study Bundles</a><a href="#contact">Contact Us</a></nav>
 </div></header>
 
+<main id="main" tabindex="-1">
 <div class="wrap hero">
   <h1>AI made memorization cheap.<br><em>Judgment is the skill now.</em></h1>
   <p>Scenario-based training apps that teach you to make the call — not just recall the answer. Real situations, scored decisions, expert feedback.</p>
@@ -86,8 +91,8 @@
 <section class="wrap" id="apps">
   <div class="feature">
     <div>
-      <span class="badge">● LIVE ON GOOGLE PLAY</span>
-      <h3>ThreatForge — Cybersecurity Judgment Training</h3>
+      <span class="badge"><span aria-hidden="true">● </span>LIVE ON GOOGLE PLAY</span>
+      <h2>ThreatForge — Cybersecurity Judgment Training</h2>
       <p>A phishing email at 4:55 PM. A ransomware note on a production server. An AI-generated incident report that needs your sign-off. Work 101 realistic scenarios and make the same calls a security professional would — including checking an AI's work before you approve it.</p>
       <ul>
         <li>101 scenario labs across 5 domains</li>
@@ -106,7 +111,7 @@
     </div>
   </div>
 
-  <div class="shots" aria-label="ThreatForge app screenshots">
+  <div class="shots" role="region" aria-label="ThreatForge app screenshots" tabindex="0">
     <img src="images/threatforge-shot-1.jpg" width="540" height="1200" alt="ThreatForge welcome screen for short, interactive cybersecurity scenarios" loading="lazy">
     <img src="images/threatforge-shot-2.jpg" width="540" height="1200" alt="How ThreatForge works: read a scenario, make a decision and get instant expert feedback" loading="lazy">
     <img src="images/threatforge-shot-3.jpg" width="540" height="1200" alt="ThreatForge Start Your First Lab screen with the educational-use acknowledgment" loading="lazy">
@@ -142,10 +147,10 @@
   <p class="sub">Forge Labs builds the training apps; IT Career Help is our career-guidance side — same team, two doors.</p>
   <p class="sub">Practice questions, study guides, and exam prep bundles.</p>
   <div class="grid">
-    <div class="card"><h3>Security+ Free Starter Pack</h3><p>Start free — sample the full Security+ prep system.</p><a href="https://itcareers.gumroad.com/l/tlnwp">Get it free →</a></div>
-    <div class="card"><h3>Security+ Complete Prep Bundle</h3><p>The complete SY0-701 Security+ prep system. $59 (normally $76)</p><a href="https://itcareers.gumroad.com/l/dgctg">View bundle →</a></div>
-    <div class="card"><h3>A+ Complete Exam Prep Bundle</h3><p>Full CompTIA A+ prep for both core exams. $49</p><a href="https://itcareers.gumroad.com/l/timep">View bundle →</a></div>
-    <div class="card"><h3>All-Certs Vault</h3><p>Every IT Career Help product in one vault — all 28 products, which total $341 if bought separately. $129</p><a href="https://itcareers.gumroad.com/l/mgyjac">View vault →</a></div>
+    <div class="card"><h3>Security+ Free Starter Pack</h3><p>Start free — sample the full Security+ prep system.</p><a href="https://itcareers.gumroad.com/l/tlnwp">Get the free starter pack <span aria-hidden="true">→</span></a></div>
+    <div class="card"><h3>Security+ Complete Prep Bundle</h3><p>The complete SY0-701 Security+ prep system. $59 (normally $76)</p><a href="https://itcareers.gumroad.com/l/dgctg">View Security+ bundle <span aria-hidden="true">→</span></a></div>
+    <div class="card"><h3>A+ Complete Exam Prep Bundle</h3><p>Full CompTIA A+ prep for both core exams. $49</p><a href="https://itcareers.gumroad.com/l/timep">View A+ bundle <span aria-hidden="true">→</span></a></div>
+    <div class="card"><h3>All-Certs Vault</h3><p>Every IT Career Help product in one vault — all 28 products, which total $341 if bought separately. $129</p><a href="https://itcareers.gumroad.com/l/mgyjac">View All-Certs Vault <span aria-hidden="true">→</span></a></div>
   </div>
   <p style="color:var(--muted);font-size:13px;margin-top:20px">These are independent, unofficial educational products. They are not affiliated with or endorsed by CompTIA, Amazon Web Services, or Microsoft.</p>
 </section>
@@ -170,6 +175,7 @@
     }
   </script>
 </section>
+</main>
 
 <footer><div class="wrap">© 2026 Forge Labs · forgelabslearn.com · Rote memory is getting cheaper every year. Judgment isn't.</div></footer>
 </body>
