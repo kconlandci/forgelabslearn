@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free IT and Cybersecurity Labs — Forge Labs</title>
+<meta name="description" content="Free practice in your browser: help desk, SOC, network, cloud and GRC cases, log searches, interview questions and exam starters. No account.">
+<link rel="canonical" href="https://forgelabslearn.com/free/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forge Labs">
+<meta property="og:title" content="Free IT and Cybersecurity Labs — Forge Labs">
+<meta property="og:description" content="Read the evidence, make the call, and see why. Free practice in your browser. No account.">
+<meta property="og:url" content="https://forgelabslearn.com/free/">
+<meta name="twitter:card" content="summary">
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3342;
+    --text:#e8edf3; --muted:#9aa7b8; --ember:#ff7a1a; --ember2:#ffb347; --green:#3fb96f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55}
+  a{color:var(--ember2)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(13,17,23,.92);backdrop-filter:blur(6px);z-index:5}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{font-size:20px;font-weight:800;letter-spacing:.4px}
+  .brand span{color:var(--ember)}
+  .nav nav a{color:var(--muted);text-decoration:none;margin-left:22px;font-size:15px}
+  .nav nav a:hover{color:var(--text)}
+  .hero{padding:72px 0 56px;text-align:center}
+  .hero h1{font-size:44px;line-height:1.15;font-weight:800;max-width:760px;margin:0 auto 16px}
+  .hero h1 em{font-style:normal;color:var(--ember)}
+  .hero p{color:var(--muted);font-size:19px;max-width:640px;margin:0 auto 28px}
+  .btn{display:inline-block;background:var(--ember);color:#14100c;font-weight:700;padding:13px 26px;border-radius:8px;text-decoration:none;font-size:16px}
+  .btn:hover{background:var(--ember2)}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
+  section{padding:48px 0}
+  h2{font-size:28px;margin-bottom:8px}
+  .sub{color:var(--muted);margin-bottom:28px;max-width:640px}
+  .feature{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:32px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
+  .badge{display:inline-block;background:rgba(63,185,111,.15);color:var(--green);font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:12px}
+  .feature h3{font-size:26px;margin-bottom:10px}
+  .feature p{color:var(--muted);margin-bottom:14px}
+  .feature ul{list-style:none;color:var(--muted)}
+  .feature ul li{margin-bottom:6px}
+  .feature ul li::before{content:"▸ ";color:var(--ember)}
+  .stat{background:var(--panel2);border-radius:12px;padding:22px;text-align:center}
+  .stat b{display:block;font-size:30px;color:var(--ember2)}
+  .stat span{color:var(--muted);font-size:14px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+  .card h3{font-size:19px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:15px;margin-bottom:12px}
+  .soon{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+  .shots{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
+  .shots img{width:190px;border-radius:14px;border:1px solid var(--line);scroll-snap-align:start;flex:0 0 auto}
+  .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .tier{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center}
+  .tier b{font-size:32px;display:block;margin:6px 0}
+  .tier span{color:var(--muted);font-size:14px}
+  .tier.hot{border-color:var(--ember)}
+  .signup{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:32px;text-align:center}
+  .signup form{margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .signup input{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:12px 16px;font-size:16px;min-width:260px}
+  .note{color:var(--muted);font-size:14px}
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px;text-align:center}
+  @media(max-width:720px){.feature{grid-template-columns:1fr}.hero h1{font-size:32px}.nav nav{display:none}}
+  /* Free labs page */
+  .brand a{color:inherit;text-decoration:none}
+  .nav{padding:14px 20px}
+  .hero{padding:56px 20px 24px}
+  .jump{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .jump .btn{margin:0}
+  section.wrap{padding:32px 20px}
+  section,.card{scroll-margin-top:76px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+  .card{display:flex;flex-direction:column;align-items:flex-start}
+  .card:target{border-color:var(--ember)}
+  .tag{color:var(--ember2);font-size:14px;font-weight:700;margin-bottom:6px}
+  .card .facts{font-size:14px;margin-top:auto}
+  .kit{border-top:1px solid var(--line);width:100%;margin-top:18px;padding-top:12px;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between}
+  @media(max-width:720px){.hero{padding:36px 20px 12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand"><a href="/">FORGE<span>LABS</span></a></div>
+  <nav><a href="/#apps">Apps</a><a href="/free/" aria-current="page">Free Labs</a><a href="/#gumroad">Study Bundles</a><a href="/#contact">Contact Us</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <h1>Free labs. <em>Make the call.</em></h1>
+  <p>Read the evidence, decide, and see why each answer is right or wrong. Everything runs in your browser. No account.</p>
+  <div class="jump"><a class="btn ghost" href="#cases">Job cases</a><a class="btn ghost" href="#skills">Skills</a><a class="btn ghost" href="#exams">Exam starters</a></div>
+</div>
+
+<section class="wrap" id="cases">
+  <h2>Job cases</h2>
+  <p class="sub">One simulated case for each job. Make the decisions, then write a short report and compare it with a finished example.</p>
+  <div class="grid">
+    <div class="card" id="kit-help-desk">
+      <span class="tag">Help desk</span>
+      <h3>Reset It Now</h3>
+      <p>A caller says that he is the CFO and wants an MFA reset now. Is it really him?</p>
+      <p class="facts">8 decisions · about 25 minutes · no IT experience needed</p>
+      <a class="btn" href="reset-it-now.html" aria-label="Start free: Reset It Now">Start free</a>
+      <div class="kit"><span>Full kit: Help Desk Job Kit</span> <span data-kit="help-desk" data-name="Help Desk Job Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+    <div class="card" id="kit-soc">
+      <span class="tag">SOC analyst</span>
+      <h3>New Bank Details</h3>
+      <p>A supplier sends new bank details. $48,200 goes out in 40 minutes. Is the email real?</p>
+      <p class="facts">5 decisions · about 12 minutes · good first case</p>
+      <a class="btn" href="new-bank-details.html" aria-label="Start free: New Bank Details">Start free</a>
+      <div class="kit"><span>Full kit: SOC Analyst Job Kit</span> <span data-kit="soc" data-name="SOC Analyst Job Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+    <div class="card" id="kit-network">
+      <span class="tag">Network</span>
+      <h3>Slow Only When Busy</h3>
+      <p>The warehouse network is slow when everyone works. Does it need a bigger line?</p>
+      <p class="facts">8 decisions · about 30 minutes · basic networking helps</p>
+      <a class="btn" href="slow-only-when-busy.html" aria-label="Start free: Slow Only When Busy">Start free</a>
+      <div class="kit"><span>Full kit: Network Troubleshooting Job Kit</span> <span data-kit="network" data-name="Network Troubleshooting Job Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+    <div class="card" id="kit-sysadmin">
+      <span class="tag">System administrator</span>
+      <h3>The Twenty-Byte Backup</h3>
+      <p>The backup mail says OK. The backup file has 20 bytes. What can you still restore?</p>
+      <p class="facts">8 decisions · about 35 minutes · a few Linux commands help</p>
+      <a class="btn" href="twenty-byte-backup.html" aria-label="Start free: The Twenty-Byte Backup">Start free</a>
+      <div class="kit"><span>Full kit: Junior Sysadmin Job Kit</span> <span data-kit="sysadmin" data-name="Junior Sysadmin Job Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+    <div class="card" id="kit-cloud-support">
+      <span class="tag">Cloud support</span>
+      <h3>The Quiet Bill</h3>
+      <p>The AWS bill went from $1,154 to $2,850. The customer started no new servers. Why?</p>
+      <p class="facts">8 decisions · about 35 minutes · no AWS account needed</p>
+      <a class="btn" href="the-quiet-bill.html" aria-label="Start free: The Quiet Bill">Start free</a>
+      <div class="kit"><span>Full kit: Cloud Support Job Kit</span> <span data-kit="cloud-support" data-name="Cloud Support Job Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+    <div class="card" id="kit-grc">
+      <span class="tag">GRC analyst</span>
+      <h3>The Green Dashboard</h3>
+      <p>The compliance dashboard is green. Can you tell the customer Yes before 4 PM?</p>
+      <p class="facts">8 decisions · about 35 minutes · no coding</p>
+      <a class="btn" href="the-green-dashboard.html" aria-label="Start free: The Green Dashboard">Start free</a>
+      <div class="kit"><span>Full kit: GRC Analyst Job Kit</span> <span data-kit="grc" data-name="GRC Analyst Job Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="skills">
+  <h2>Skills</h2>
+  <p class="sub">Short practice for security work and for the interview.</p>
+  <div class="grid">
+    <div class="card" id="kit-log-search">
+      <span class="tag">Log search</span>
+      <h3>Find the password attack</h3>
+      <p>Write a log search, run it, and see at once if it is correct. Use SPL, KQL or both.</p>
+      <p class="facts">6 tasks · invented logs</p>
+      <a class="btn" href="log-search.html" aria-label="Start free: Find the password attack">Start free</a>
+      <div class="kit"><span>Full kit: Security Log Search Practice</span> <span data-kit="log-search" data-name="Security Log Search Practice"><span class="soon">Coming soon</span></span></div>
+    </div>
+    <div class="card" id="kit-interview">
+      <span class="tag">Interview</span>
+      <h3>Security interview questions</h3>
+      <p>Say your answer out loud. Then compare it with a strong one and a weak one.</p>
+      <p class="facts">10 questions · 1 scenario</p>
+      <a class="btn" href="security-interview.html" aria-label="Start free: Security interview questions">Start free</a>
+      <div class="kit"><span>Full kit: Cybersecurity Interview Kit</span> <span data-kit="interview" data-name="Cybersecurity Interview Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="exams">
+  <h2>Exam starters</h2>
+  <p class="sub">Original questions with a reason for every answer. Each starter also has one lab and flashcards.</p>
+  <div class="grid">
+    <div class="card" id="kit-sy0-801">
+      <span class="tag">Security+ SY0-801</span>
+      <h3>Security+ free starter</h3>
+      <p>Are you ready for the new exam? The lab: decide if an email from your own company is real.</p>
+      <p class="facts">20 questions · 1 lab · 30 flashcards</p>
+      <a class="btn" href="security-plus-sy0-801.html" aria-label="Start free: Security+ free starter">Start free</a>
+      <div class="kit"><span>Full kit: SY0-801 Study Kit</span> <span data-kit="sy0-801" data-name="SY0-801 Study Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+    <div class="card" id="kit-cs0-004">
+      <span class="tag">CySA+ CS0-004</span>
+      <h3>CySA+ free starter</h3>
+      <p>Three alerts, a few minutes, one shift change. Which alert is real?</p>
+      <p class="facts">20 questions · 1 lab · 30 flashcards</p>
+      <a class="btn" href="cysa-plus-cs0-004.html" aria-label="Start free: CySA+ free starter">Start free</a>
+      <div class="kit"><span>Full kit: CS0-004 Study Kit</span> <span data-kit="cs0-004" data-name="CS0-004 Study Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+    <div class="card" id="kit-cy0-001">
+      <span class="tag">SecAI+ CY0-001</span>
+      <h3>SecAI+ free starter</h3>
+      <p>A support bot showed one customer the data of another. Can you find out why?</p>
+      <p class="facts">15 questions · 1 lab · 25 flashcards</p>
+      <a class="btn" href="secai-plus-cy0-001.html" aria-label="Start free: SecAI+ free starter">Start free</a>
+      <div class="kit"><span>Full kit: CY0-001 Study Kit</span> <span data-kit="cy0-001" data-name="CY0-001 Study Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+    <div class="card" id="kit-xk0-006">
+      <span class="tag">Linux+ XK0-006</span>
+      <h3>Linux+ free starter</h3>
+      <p>“The firewall is the problem.” Is it? Read the output, type the commands and find out.</p>
+      <p class="facts">20 questions · 1 lab · 30 flashcards</p>
+      <a class="btn" href="linux-plus-xk0-006.html" aria-label="Start free: Linux+ free starter">Start free</a>
+      <div class="kit"><span>Full kit: XK0-006 Study Kit</span> <span data-kit="xk0-006" data-name="XK0-006 Study Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+    <div class="card" id="kit-clf-c02">
+      <span class="tag">AWS CLF-C02</span>
+      <h3>Cloud Practitioner free starter</h3>
+      <p>Does your AWS course still teach “Developer Support”? Then it is old. Check yourself here.</p>
+      <p class="facts">20 questions · 1 lab · 30 flashcards</p>
+      <a class="btn" href="aws-cloud-practitioner-clf-c02.html" aria-label="Start free: Cloud Practitioner free starter">Start free</a>
+      <div class="kit"><span>Full kit: CLF-C02 Study Kit</span> <span data-kit="clf-c02" data-name="CLF-C02 Study Kit"><span class="soon">Coming soon</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <p class="note">Your progress is saved only in your own browser. A larger screen is easier for the job cases and log searches.</p>
+  <p class="note" style="margin-top:12px">All cases are simulations, and all companies and people in them are invented. They do not promise a job or an interview. The exam starters are independent study material and do not contain real exam questions. Forge Labs is not affiliated with, endorsed by or sponsored by CompTIA, Amazon Web Services, Microsoft or Splunk. All trademarks belong to their owners.</p>
+</section>
+</main>
+
+<footer><div class="wrap">© Forge Labs · <a href="/">forgelabslearn.com</a></div></footer>
+<script src="kits.js"></script>
+</body>
+</html>
