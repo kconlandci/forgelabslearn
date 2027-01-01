@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find the password attack (Log search) — free from Forge Labs</title><meta name="description" content="Write a log search, run it, and see at once if it is correct. Use SPL, KQL or both."><link rel="canonical" href="https://forgelabslearn.com/free/log-search.html"><meta property="og:title" content="Find the password attack (Log search) — free from Forge Labs"><meta property="og:description" content="Write a log search, run it, and see at once if it is correct. Use SPL, KQL or both."><meta property="og:type" content="website"><meta property="og:url" content="https://forgelabslearn.com/free/log-search.html">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#16202e;--mut:#54627a;--line:#d2dae6;--g:#1c4f94;--gs:#e4edf9;--a:#a83c10;--as:#fbeae2;--ok:#1a6144;--oks:#e2f1ea;--on:#fff;--code:#eaeff6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1520;--card:#182130;--ink:#e8eef7;--mut:#a3b1c6;--line:#324056;--g:#8fbcf5;--gs:#22344f;--a:#ffa07c;--as:#43281d;--ok:#83d0ae;--oks:#1c3a2e;--on:#0f1520;--code:#223047;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+header{border-bottom:1px solid var(--line);background:var(--card)}.bar{max-width:1180px;margin:auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
+.brand{font-weight:700;margin-right:auto}nav{display:flex;gap:2px;flex-wrap:wrap}nav button{border:0;background:none;padding:10px 13px;border-radius:8px;min-height:44px}nav button[aria-current=page]{background:var(--gs);color:var(--g);font-weight:650}
+main{max-width:1180px;margin:auto;padding:28px 20px 72px}h1{font-size:clamp(1.55rem,4vw,2.05rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}h2{font-size:1.2rem;line-height:1.3;margin:34px 0 10px}h3{font-size:1rem;margin:18px 0 6px}p{margin:0 0 14px;max-width:70ch}.mut{color:var(--mut)}.sm{font-size:.9rem}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:10px 17px;min-height:44px}.btn:hover{border-color:var(--g)}.pri{background:var(--g);border-color:var(--g);color:var(--on);font-weight:650}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}.item{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px 15px;text-align:left;display:flex;gap:12px;align-items:center;width:100%;min-height:52px}button.item:hover{border-color:var(--g)}.item b{flex:1;font-weight:600;line-height:1.3}.item .no{color:var(--mut);min-width:1.5em;font-variant-numeric:tabular-nums}
+.tag{font-size:.8rem;font-weight:650;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--mut)}.tag.d{background:var(--oks);border-color:var(--ok);color:var(--ok)}
+.meter{height:9px;border-radius:5px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--g)}.pg{display:grid;grid-template-columns:auto 1fr auto;gap:8px 16px;align-items:center;max-width:560px;margin:18px 0 22px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}.seg button{border:0;background:none;padding:9px 18px;min-height:42px}.seg button[aria-pressed=true]{background:var(--g);color:var(--on);font-weight:650}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:12px}.top .seg{margin-left:auto}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:22px;align-items:start}@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:126px;resize:vertical;border:1.5px solid var(--mut);border-radius:10px;background:var(--card);padding:13px 15px;font:.95rem/1.55 ui-monospace,Consolas,Menlo,monospace;tab-size:2}textarea:focus-visible{outline-color:var(--g)}
+.ask{font-size:1.08rem;max-width:74ch}
+.msg{padding:13px 16px;border-radius:10px;background:var(--gs);margin:14px 0}.msg p{margin:0}.msg p+p{margin-top:8px}.msg.bad{background:var(--as)}.msg.good{background:var(--oks)}.msg.good b.hd{color:var(--ok)}.msg.bad b.hd{color:var(--a)}
+pre{white-space:pre;overflow-x:auto;background:var(--code);padding:12px 14px;border-radius:8px;font:.88rem/1.55 ui-monospace,Consolas,Menlo,monospace;margin:8px 0}code{font:.9em ui-monospace,Consolas,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+.res{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:auto;max-height:430px}.res table{border-collapse:collapse;min-width:100%;font-size:.86rem}.res th,.res td{text-align:left;padding:7px 14px;border-bottom:1px solid var(--line);white-space:pre;vertical-align:top;font-variant-numeric:tabular-nums}.res th{position:sticky;top:0;background:var(--code);font-weight:650}.res td.w{white-space:pre-wrap;min-width:22em;overflow-wrap:anywhere}
+.side{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.9rem}.side h2{font-size:1rem;margin:0 0 6px}.side select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--mut);background:var(--card);min-height:42px;margin-bottom:8px}.fl{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:8px 0 0}.fl button{border:0;background:none;text-align:left;border-radius:7px;padding:5px 7px;display:block;width:100%}.fl button:hover{background:var(--gs)}.fl b{font:600 .88rem ui-monospace,Consolas,Menlo,monospace}.fl span{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ref{border-collapse:collapse;width:100%}.ref th,.ref td{text-align:left;vertical-align:top;padding:8px 16px 8px 0;border-bottom:1px solid var(--line)}.ref th{color:var(--mut);font-size:.9rem}.ov{overflow-x:auto}
+footer{max-width:1180px;margin:auto;padding:0 20px 40px;color:var(--mut);font-size:.85rem}footer p{max-width:90ch}a{color:var(--g)}
+</style><style>.fl-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#0d1117;padding:0 20px;font:600 15px/1.4 "Segoe UI",system-ui,sans-serif}.fl-bar a{color:#e8edf3;text-decoration:none;padding:12px 0}.fl-bar a:hover{text-decoration:underline}.fl-bar b{color:#ff7a1a}@media print{.fl-bar{display:none}}</style></head><body><div class="fl-bar"><a href="./">← All free labs</a><a href="/">FORGE<b>LABS</b></a></div>
+<header><div class="bar"><span class="brand">Log Search Practice (free sample)</span><nav id="nav" aria-label="Main"></nav></div></header>
+<main id="m" tabindex="-1" style="outline:0"></main>
+<footer><p>Independent practice material from Forge Labs. It is not made by, approved by or connected to Splunk or Microsoft. Splunk, Splunk&gt; and Turn Data Into Doing are trademarks or registered trademarks of Splunk LLC. Microsoft and Microsoft Sentinel are trademarks of the Microsoft group of companies. All logs, names, companies and addresses are invented.</p></footer>
+<script>
+"use strict";
+const FREE=true;
+/* Simulated logs. The same numbers every time. All names, companies and addresses are invented. */
+const NOW=Date.UTC(2027,0,14,18,0,0),T0=Date.UTC(2027,0,12,0,0,0);
+// [log key, KQL table, SPL index, SPL sourcetype, text, columns: [canonical, KQL name, KQL type, SPL name]]
+const LOGS=[
+['windows','SecurityEvent','windows','wineventlog','Windows security log: logons, new accounts, cleared logs',[['t','TimeGenerated','datetime','_time'],['host','Computer','string','host'],['id','EventID','int','EventCode'],['act','Activity','string','signature'],['user','TargetUserName','string','user'],['ip','IpAddress','string','src_ip'],['lt','LogonType','int','Logon_Type'],['by','SubjectUserName','string','src_user']]],
+['cloud','SigninLogs','cloud','azure_signin','Cloud sign-ins (Microsoft Entra ID)',[['t','TimeGenerated','datetime','_time'],['user','UserPrincipalName','string','user'],['ip','IPAddress','string','src_ip'],['loc','Location','string','country'],['app','AppDisplayName','string','app'],['code','ResultType','string','result_code'],['res','ResultDescription','string','result']]],
+['endpoint','DeviceProcessEvents','endpoint','process_start','Programs that start on computers',[['t','TimeGenerated','datetime','_time'],['host','DeviceName','string','host'],['user','AccountName','string','user'],['proc','FileName','string','process_name'],['cmd','ProcessCommandLine','string','process'],['par','InitiatingProcessFileName','string','parent_process_name']]],
+['firewall','CommonSecurityLog','firewall','firewall','Firewall connections',[['t','TimeGenerated','datetime','_time'],['ip','SourceIP','string','src_ip'],['dst','DestinationIP','string','dest_ip'],['port','DestinationPort','int','dest_port'],['act','DeviceAction','string','action'],['out','SentBytes','long','bytes_out'],['in','ReceivedBytes','long','bytes_in']]],
+['dns','DnsEvents','dns','dns','DNS lookups on the DNS server',[['t','TimeGenerated','datetime','_time'],['host','Computer','string','host'],['ip','ClientIP','string','src_ip'],['name','Name','string','query'],['type','QueryType','string','record_type'],['ans','IPAddresses','string','answer']]],
+['web','W3CIISLog','web','web_access','Requests to the company web server',[['t','TimeGenerated','datetime','_time'],['host','Computer','string','host'],['ip','cIP','string','clientip'],['m','csMethod','string','method'],['path','csUriStem','string','uri_path'],['q','csUriQuery','string','uri_query'],['st','scStatus','string','status'],['b','scBytes','long','bytes'],['ua','csUserAgent','string','useragent']]],
+['email','EmailEvents','email','email','Mail that arrived from outside',[['t','TimeGenerated','datetime','_time'],['from','SenderFromAddress','string','sender'],['to','RecipientEmailAddress','string','recipient'],['sub','Subject','string','subject'],['act','DeliveryAction','string','action']]]];
+function makeLogs(){
+ let s=20270114;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const ri=(a,b)=>a+Math.floor(r()*(b-a+1)),pk=a=>a[Math.floor(r()*a.length)];
+ const at=(d,h,m,x=0)=>Date.UTC(2027,0,d,h,m,x),L={windows:[],cloud:[],endpoint:[],firewall:[],dns:[],web:[],email:[]};
+ const U='a.cole b.reyes c.novak d.shah e.lindgren f.osei g.marsh h.tanaka i.duarte j.rivera k.boyle l.chen m.okafor n.patel o.weber p.silva q.adams r.kim s.haddad t.brandt u.moreau v.petrov w.jones y.ali'.split(' ');
+ const dom='@brightwater.example',ws=i=>'WS-'+(101+i),wip=i=>'10.20.3.'+(11+i),home=i=>'192.0.2.'+(20+i);
+ const ACT={4624:'An account was successfully logged on.',4625:'An account failed to log on.',4720:'A user account was created.',1102:'The audit log was cleared.'};
+ const win=(t,host,id,user,ip,lt,by)=>L.windows.push({t,host,id,act:ACT[id],user,ip,lt,by:by||null});
+ const CODE={0:'Success',50126:'Invalid username or password.',50053:'The account is locked.',500121:'Authentication failed during the MFA request.'};
+ const cl=(t,i,ip,loc,app,code)=>L.cloud.push({t,user:U[i]+dom,ip,loc,app,code:String(code),res:CODE[code]});
+ const pr=(t,host,user,proc,cmd,par)=>L.endpoint.push({t,host,user,proc,cmd,par});
+ const fw=(t,ip,dst,port,act,out,inn)=>L.firewall.push({t,ip,dst,port,act,out,in:inn});
+ const dn=(t,ip,name,type,ans)=>L.dns.push({t,host:'DC-01',ip,name,type,ans});
+ const wb=(t,ip,m,path,q,st,b,ua)=>L.web.push({t,host:'WEB-01',ip,m,path,q,st:String(st),b,ua});
+ const ml=(t,from,i,sub,act)=>L.email.push({t,from,to:U[i]+dom,sub,act});
+ const APPS=['Office 365 Exchange Online','Microsoft Teams','SharePoint Online','Azure Portal'];
+ const SITES=[['www.example.com','192.0.2.200'],['mail.office.example','192.0.2.210'],['files.office.example','192.0.2.211'],['updates.vendor.example','192.0.2.220'],['news.daily.example','192.0.2.230'],['maps.travel.example','192.0.2.231']];
+ const PAGES=['/','/products','/products/pumps','/products/valves','/contact','/login','/cart','/img/logo.png','/css/site.css'];
+ const PROGS=[['chrome.exe','chrome.exe --type=renderer','explorer.exe'],['outlook.exe','OUTLOOK.EXE /recycle','explorer.exe'],['winword.exe','WINWORD.EXE /n','explorer.exe'],['excel.exe','EXCEL.EXE /e','explorer.exe'],['teams.exe','Teams.exe','explorer.exe'],['svchost.exe','svchost.exe -k netsvcs','services.exe']];
+ // normal work, three days
+ for(const d of[12,13,14])U.forEach((u,i)=>{const st=at(d,14,0)-36e5*(i%3);let t=st+ri(0,40)*6e4+ri(0,59)*1e3;
+
+  if(r()<.35)for(let k=ri(1,2);k--;)win(t-ri(20,90)*1e3,ws(i),4625,u,'127.0.0.1',2);
+  win(t,ws(i),4624,u,'127.0.0.1',2);
+  if(r()<.25)cl(t+6e4,i,home(i),'US',APPS[0],50126);if(r()<.08)cl(t+9e4,i,home(i),'US',APPS[0],500121);
+  cl(t+12e4,i,home(i),'US',APPS[0],0);
+  for(let n=ri(3,5);n--;)cl(st+ri(50,500)*6e4+ri(0,59)*1e3,i,home(i),'US',pk(APPS.slice(0,3)),0);
+  for(let n=ri(3,6);n--;)win(st+ri(45,520)*6e4+ri(0,59)*1e3,'FS-01',4624,u,wip(i),3);
+  for(let n=ri(7,11);n--;){const p=pk(PROGS);pr(st+ri(40,520)*6e4+ri(0,59)*1e3,ws(i),u,...p)}
+  for(let n=ri(13,20);n--;){const x=pk(SITES),z=st+ri(40,520)*6e4+ri(0,59)*1e3;dn(z,wip(i),x[0],'A',x[1]);if(r()<.8)fw(z+1e3,wip(i),x[1],443,'allowed',ri(2e3,9e5),ri(2e4,4e6))}
+  if(r()<.3)fw(st+ri(60,500)*6e4,wip(i),'192.0.2.'+ri(240,250),pk([25,6881,3389]),'blocked',0,0);
+  for(let n=ri(2,4);n--;){const q=pk([['orders@valvehouse.example','Your order is ready'],['news@daily.example','Morning news'],['billing@vendor.example','Invoice for January'],['team@travel.example','Your booking'],['sales@pumpworld.example','New price list']]);ml(st+ri(0,540)*6e4+ri(0,59)*1e3,q[0],i,q[1],'Delivered')}
+ });
+ for(const d of[12,13,14])for(let n=22;n--;)ml(at(d,ri(0,11),ri(0,59),ri(0,59)),'win@lucky-prize.example',ri(0,23),'You are a winner',r()<.6?'Blocked':'Junked');
+ // IT administrator, normal PowerShell use
+ for(const[d,h,m]of[[12,14,20],[12,16,5],[13,14,40],[13,15,12],[14,11,10]]){pr(at(d,h,m,8),'WS-102','b.reyes','powershell.exe','powershell.exe Get-Service -ComputerName FS-01','explorer.exe');pr(at(d,h,m+2,31),'WS-102','b.reyes','ping.exe','ping.exe FS-01','cmd.exe')}
+ pr(at(12,15,0,4),'WS-102','b.reyes','powershell.exe','powershell.exe -File C:/IT/Inventory.ps1','explorer.exe');
+ // old password in a scheduled report: many failures, no attack
+ for(let t=at(12,0,7,0);t<NOW;t+=15*6e4)win(t+ri(0,4)*1e3,'SQL-01',4625,'svc_report','10.20.5.40',3);
+ // backup server: large normal upload each night
+ for(const d of[12,13,14])for(let k=0;k<6;k++)fw(at(d,1,k*9,ri(0,59)),'10.20.5.30','192.0.2.150',443,'allowed',ri(38e7,42e7),ri(1e5,9e5));
+ for(let t=at(12,0,0);t<NOW;t+=6*36e5)for(const h of['FS-01','SQL-01','BKP-01','WEB-01'])pr(t+ri(0,50)*6e4,h,'SYSTEM','svchost.exe','svchost.exe -k netsvcs','services.exe');
+ for(const d of[12,13,14])pr(at(d,1,0,2),'BKP-01','svc_backup','backup.exe','backup.exe --job nightly --all','services.exe');
+ for(const d of[12,13,14])win(at(d,1,0,1),'FS-01',4624,'svc_backup','10.20.5.30',3);
+ // web server: normal visitors
+ for(let n=900;n--;){const t=T0+Math.floor(r()*(NOW-T0-1e3)/1e3)*1e3,p=pk(PAGES),x=r();wb(t,'203.0.113.'+ri(100,180),p==='/login'&&x<.6?'POST':'GET',p,null,p==='/login'&&x<.12?401:x<.02?500:x<.05?404:200,ri(900,60000),pk(['Mozilla/5.0+(Windows)','Mozilla/5.0+(iPhone)','Mozilla/5.0+(Macintosh)']))}
+ // approved vulnerability scan from the inside
+ for(let k=0;k<140;k++)wb(at(12,3,0)+k*4e3,'10.20.5.60','GET','/check/'+(1000+k),null,404,512,'Nessus');
+ // web scan from outside: many wrong paths, two that work
+ {const W=['admin','old','test','backup','api','dev','tmp','config','private','db','logs','shop'],X=['','.php','.zip','.bak','.txt','/index','/login','.sql'];let t=at(13,18,20);W.forEach(a=>X.forEach(b=>{for(let k=0;k<3;k++){t+=ri(1,3)*1e3;const p='/'+a+b,hit=p==='/old/login'||p==='/backup.zip';if(hit&&k)return;wb(t,'198.51.100.200','GET',p,null,hit?200:404,p==='/backup.zip'?48211904:hit?2310:512,'dirscan/2.1')}}));
+  for(let k=0;k<12;k++){t+=4e3;wb(t,'198.51.100.200','POST','/old/login',"user=admin'+OR+1=1--",k%3?403:500,410,'sqlmap/1.8')}}
+ // port scan from outside
+ {let t=at(13,9,14);for(const p of[21,22,23,25,53,80,110,111,135,139,143,389,443,445,587,636,993,995,1433,1521,2049,3306,3389,5432,5900,5985,6379,8000,8080,8443,9200,27017]){t+=ri(0,1)*1e3;if(p===80||p===443)fw(t,'198.51.100.9','192.0.2.10',p,'allowed',60,40);else fw(t,'198.51.100.9','192.0.2.10',p,'blocked',0,0)}}
+ for(let n=60;n--;)fw(T0+Math.floor(r()*(NOW-T0)/1e3)*1e3,'198.51.100.'+ri(100,160),'192.0.2.10',pk([22,23,445,3389]),'blocked',0,0);
+ // DNS tunnel from one workstation
+ {let t=at(13,20,2);const c='abcdefghijklmnopqrstuvwxyz234567';for(let k=0;k<160;k++){t+=ri(5,12)*1e3;let x='';for(let j=0;j<36;j++)x+=c[ri(0,31)];dn(t,wip(16),x+'.t.zx-sync.example','TXT',null)}}
+ // incident A: spray, sign-in, brute force, upload
+ {let t=at(13,2,10);for(const k of[0,1])U.forEach((u,i)=>{t+=ri(18,30)*1e3;cl(t,i,'198.51.100.23','NL',APPS[0],50126)});cl(t+41e3,19,'198.51.100.23','NL',APPS[0],0);cl(t+36e4,19,'198.51.100.23','NL','Company VPN',0)}
+ win(at(13,3,4,12),'JUMP-01',4624,'t.brandt','10.20.90.14',10);fw(at(13,3,4,10),'10.20.90.14','10.20.5.10',3389,'allowed',481223,2203311);
+ {let t=at(13,3,10);for(let k=0;k<64;k++){t+=ri(4,7)*1e3;win(t,'FS-01',4625,k%4?'svc_backup':'administrator','10.20.90.14',3)}win(at(13,3,17,40),'FS-01',4624,'svc_backup','10.20.90.14',10);for(const[m,p]of[[9,445],[9,135],[17,3389]])fw(at(13,3,m,30),'10.20.90.14','10.20.5.20',p,'allowed',ri(4e3,9e4),ri(4e3,9e4))}
+ const F=(m,x,p,c,par)=>pr(at(13,3,m,x),'FS-01','svc_backup',p,c,par);
+ F(20,5,'powershell.exe','powershell.exe -nop -w hidden -enc aQBlAHgAIAAoAGQAbwB3AG4AbABvAGEAZAApAA==','cmd.exe');F(21,14,'whoami.exe','whoami.exe /all','powershell.exe');F(21,50,'net.exe','net.exe group "Domain Admins" /domain','powershell.exe');F(30,58,'net.exe','net.exe user helpdesk2 * /add','powershell.exe');
+ win(at(13,3,31,0),'FS-01',4720,'helpdesk2',null,null,'svc_backup');F(36,20,'7z.exe','7z.exe a D:/temp/f.7z D:/Shares/Finance','powershell.exe');F(39,55,'rclone.exe','rclone.exe copy D:/temp/f.7z remote:store','powershell.exe');
+ for(let k=0;k<12;k++)fw(at(13,3,40+k,ri(0,50)),'10.20.5.20','203.0.113.50',443,'allowed',ri(38e7,42e7),ri(1e5,3e5));
+ win(at(13,3,58,10),'FS-01',1102,null,null,null,'svc_backup');
+ for(let t=at(13,3,22);t<NOW;t+=3e5){const z=t+ri(0,6)*1e3;dn(z,'10.20.5.20','cdn-telemetry.example','A','203.0.113.50');fw(z+1e3,'10.20.5.20','203.0.113.50',443,'allowed',ri(600,900),ri(300,500))}
+ for(let t=at(12,2,0);t<NOW;t+=12*36e5)fw(t+ri(0,30)*6e4,'10.20.5.20','192.0.2.220',443,'allowed',ri(3e3,9e3),ri(1e6,4e6));
+ // incident B: phishing mail
+ [0,2,3,5,6,8,9,11,12,13,15,17,18,20,21,23].forEach((i,k)=>ml(at(13,13,2,k*2),'it-support@brightwater-help.example',i,'Action required: keep your password',k%5===4?'Junked':'Delivered'));
+ [[9,6,20],[2,9,41],[11,15,3],[17,31,18],[21,52,40]].forEach(([i,m,x])=>{dn(at(13,13,m,x),wip(i),'login.brightwater-help.example','A','203.0.113.77');fw(at(13,13,m,x+1),wip(i),'203.0.113.77',443,'allowed',ri(3e3,6e3),ri(4e4,9e4))});
+ dn(at(13,14,10,9),wip(9),'login.brightwater-help.example','A','203.0.113.77');
+ cl(at(13,13,12,30),9,home(9),'US',APPS[1],0);cl(at(13,13,25,11),9,'203.0.113.77','RO',APPS[0],0);cl(at(13,13,27,40),9,'203.0.113.77','RO',APPS[2],0);
+ cl(at(12,15,10),6,home(6),'US',APPS[1],0);cl(at(12,21,40),6,'192.0.2.90','CA',APPS[1],0);
+ pr(at(13,13,33,12),'WS-112','l.chen','winword.exe','WINWORD.EXE /n C:/Users/l.chen/Downloads/Password-Form.docm','explorer.exe');pr(at(13,13,33,40),'WS-112','l.chen','powershell.exe','powershell.exe -w hidden -EncodedCommand cwB0AGEAcgB0AC0AcAByAG8AYwBlAHMAcwA=','winword.exe');pr(at(13,13,33,52),'WS-112','l.chen','whoami.exe','whoami.exe','powershell.exe');
+ pr(at(12,16,22,5),'WS-107','g.marsh','splwow64.exe','splwow64.exe 8192','winword.exe');
+ let id=0;for(const k in L){L[k]=L[k].filter(x=>x.t>=T0&&x.t<NOW).sort((a,b)=>a.t-b.t);L[k].forEach(x=>{x._id=id++})}
+ return L}
+
+for(let i=LOGS.length;i--;)if(!["windows","cloud","endpoint","firewall"].includes(LOGS[i][0]))LOGS.splice(i,1);
+/* A small search engine for a part of KQL. It works on arrays in the browser. */
+class QErr extends Error{}
+class TS{constructor(ms){this.ms=ms}valueOf(){return this.ms}}
+const near=(w,l)=>{w=w.toLowerCase();const d=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const q=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]!==b[j-1]));p=q}}return m[b.length]};
+ const x=l.map(n=>[n.toLowerCase()===w?0:w.length>2&&n.toLowerCase().includes(w)||n.length>2&&w.includes(n.toLowerCase())?1.5:d(w,n.toLowerCase()),n]).sort((a,b)=>a[0]-b[0])[0];return x&&x[0]<=Math.max(w.length>3?2:1,w.length/3)?` Did you mean ${x[1]}?`:''};
+const cidr=(ip,c)=>{const n=s=>{const p=String(s).split('.');if(p.length!==4||p.some(x=>!/^\d{1,3}$/.test(x)||+x>255))return null;return p.reduce((a,x)=>a*256+ +x,0)};const[b,m]=c.split('/'),x=n(ip),y=n(b),k=m===undefined?32:+m;if(x===null||y===null||!(k>=0&&k<=32))return null;const z=2**(32-k);return Math.floor(x/z)===Math.floor(y/z)};
+const KQL=(()=>{
+ const OPS=['where','filter','project','project-away','project-rename','extend','summarize','order','sort','top','take','limit','distinct','count'];
+ const NOOP=['join','union','parse','mv-expand','mv-apply','make-series','render','lookup','search','find','evaluate','serialize','sample','sample-distinct','top-nested','project-keep','project-reorder','parse-where','parse-kv','getschema','invoke','scan','partition','reduce','as','externaldata','range','print','datatable'];
+ const SOPS=['has','has_cs','contains','contains_cs','startswith','startswith_cs','endswith','endswith_cs','in','between','has_any','has_all','matches'];
+ const UNIT={d:864e5,h:36e5,m:6e4,s:1e3,ms:1,day:864e5,days:864e5,hour:36e5,hours:36e5,min:6e4,minute:6e4,minutes:6e4,sec:1e3,second:1e3,seconds:1e3};
+ function lex(s){const o=[];let i=0;while(i<s.length){const c=s[i],r=s.slice(i);let m;
+  if(/\s/.test(c)){i++;continue}
+  if(m=/^\/\/[^\n]*/.exec(r)){i+=m[0].length;continue}
+  if(m=/^@"((?:[^"]|"")*)"|^@'((?:[^']|'')*)'/.exec(r)){o.push({k:'str',v:m[1]!==undefined?m[1].replace(/""/g,'"'):m[2].replace(/''/g,"'"),i});i+=m[0].length;continue}
+  if(m=/^"((?:[^"\\\n]|\\.)*)"|^'((?:[^'\\\n]|\\.)*)'/.exec(r)){o.push({k:'str',v:(m[1]??m[2]).replace(/\\(.)/g,(_,x)=>{const y={n:'\n',t:'\t',r:'\r','\\':'\\','"':'"',"'":"'"}[x];if(y===undefined)throw new QErr(`The text "${m[1]??m[2]}" has a \\${x} that KQL does not know. Put @ before the quote, for example @"\\d+".`);return y}),i});i+=m[0].length;continue}
+  if(c==='"'||c==="'")throw new QErr('A text has no closing quote.');
+  if(m=/^(datetime|timespan|dynamic)\s*\(/.exec(r)){const e=r.indexOf(')');if(e<0)throw new QErr(`${m[1]}( has no closing bracket.`);o.push({k:m[1],v:r.slice(m[0].length,e).trim().replace(/^["']|["']$/g,''),raw:r.slice(m[0].length,e),i});i+=e+1;continue}
+  if(m=/^(\d+(?:\.\d+)?)(ms|days?|hours?|minutes?|min|seconds?|sec|d|h|m|s)\b/.exec(r)){o.push({k:'ts',v:new TS(+m[1]*UNIT[m[2]]),i});i+=m[0].length;continue}
+  if(m=/^\d+(\.\d+)?/.exec(r)){if(/^[A-Za-z_]/.test(r.slice(m[0].length)))throw new QErr(`"${/^\w+/.exec(r)[0]}" is not a number or a name.`);o.push({k:'num',v:+m[0],t:m[1]?'real':'long',i});i+=m[0].length;continue}
+  if(m=/^(project-away|project-rename|project-keep|project-reorder|mv-expand|mv-apply|make-series|sample-distinct|top-nested|parse-where|parse-kv)\b/.exec(r)){o.push({k:'id',v:m[0],i});i+=m[0].length;continue}
+  if(m=/^!(in~|in|has_cs|has|contains_cs|contains|startswith_cs|startswith|endswith_cs|endswith|between)(?![\w])/.exec(r)||(m=/^in~/.exec(r))){o.push({k:'op',v:m[0],i});i+=m[0].length;continue}
+  if(m=/^[A-Za-z_]\w*/.exec(r)){o.push({k:'id',v:m[0],i});i+=m[0].length;continue}
+  if(m=/^(==|!=|=~|!~|<=|>=|\.\.|[<>=+\-*\/%(),|\[\];.{}])/.exec(r)){o.push({k:'op',v:m[0],i});i+=m[0].length;continue}
+  throw new QErr(`KQL cannot read the character ${c}`+(c==='&'?'. Use "and".':c==='!'?'. Use != or not().':'.'))}
+  o.push({k:'end',v:'the end of the search',i});return o}
+ const isNum=t=>t==='int'||t==='long'||t==='real',T={dt:'datetime',ts:'timespan'};
+ const term=(s,w,cs)=>{s=String(s??'');w=String(w);if(!cs){s=s.toLowerCase();w=w.toLowerCase()}if(!w)return true;const a=x=>x!==undefined&&/[A-Za-z0-9]/.test(x);for(let i=s.indexOf(w);i>=0;i=s.indexOf(w,i+1))if(!(a(w[0])&&a(s[i-1]))&&!(a(w[w.length-1])&&a(s[i+w.length])))return true;return false};
+ const parseDT=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d)(?::(\d\d)(?:\.\d+)?)?)?Z?$/.exec(s);if(!m)throw new QErr(`datetime(${s}) is not a date. Write datetime(2027-01-13 14:00).`);return new Date(Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)))};
+ const key=v=>v instanceof Date?'d'+ +v:v instanceof TS?'t'+v.ms:Array.isArray(v)?'a'+JSON.stringify(v):typeof v+v;
+ const cmp=(a,b)=>{const x=a==null||a==='',y=b==null||b==='';if(a==null||b==null)return (a==null)-(b==null)?(a==null?-1:1):0;if(typeof a==='string'&&typeof b==='string')return a<b?-1:a>b?1:0;return a-b};
+ const str=v=>v==null?'':v instanceof Date?v.toISOString().replace('.000Z','.0000000Z'):v instanceof TS?fmtTS(v.ms):Array.isArray(v)?JSON.stringify(v):String(v);
+ const fmtTS=ms=>{const n=ms<0;ms=Math.abs(ms);const d=Math.floor(ms/864e5),p=x=>String(Math.floor(x)).padStart(2,'0');const f=ms%1e3;return(n?'-':'')+(d?d+'.':'')+p(ms%864e5/36e5)+':'+p(ms%36e5/6e4)+':'+p(ms%6e4/1e3)+(f?'.'+String(Math.floor(f)).padStart(3,'0'):'')};
+ const fmtDT=(d,f)=>{const p=(x,n=2)=>String(x).padStart(n,'0');return f.replace(/yyyy|yy|MM|dd|HH|mm|ss/g,x=>({yyyy:d.getUTCFullYear(),yy:p(d.getUTCFullYear()%100),MM:p(d.getUTCMonth()+1),dd:p(d.getUTCDate()),HH:p(d.getUTCHours()),mm:p(d.getUTCMinutes()),ss:p(d.getUTCSeconds())}[x]))};
+ const rx=s=>{let f='';s=s.replace(/^\(\?i\)/,()=>(f='i',''));try{return new RegExp(s,f)}catch(e){throw new QErr(`The pattern ${s} is not a correct regular expression.`)}};
+ function run(src,tables,now){
+  const tk=lex(src);let p=0;const lets={};
+  const pe=()=>tk[p],is=v=>(tk[p].k==='op'||tk[p].k==='id')&&tk[p].v===v,eat=v=>is(v)&&(p++,true),shown=t=>t.k==='end'?t.v:t.k==='str'?`"${t.v}"`:t.k==='ts'?'a time value':t.v;
+  const need=(v,w)=>{if(!eat(v))throw new QErr(`${w||`Expected ${v}`}, but found ${shown(pe())}.`)};
+  const ident=w=>{const t=pe();if(t.k==='id'){p++;return t.v}if(eat('[')){const s=tk[p++];need(']');return s.v}throw new QErr(`Expected ${w||'a name'}, but found ${shown(t)}.`)};
+  /* ---- expressions to a tree ---- */
+  const or=()=>{let a=and();while(eat('or'))a={n:'or',a,b:and()};return a},and=()=>{let a=cm();while(eat('and'))a={n:'and',a,b:cm()};return a};
+  const list=()=>{need('(','Expected ( and a list');const l=[];if(!is(')'))do l.push(or());while(eat(','));need(')','Expected ) at the end of the list');return l};
+  const cm=()=>{const a=ad(),t=pe();if(t.k!=='op'&&t.k!=='id')return a;
+   if(['==','!=','=~','!~','<','>','<=','>='].includes(t.v)){p++;return{n:'cmp',o:t.v,a,b:ad()}}
+   if(t.v==='='&&t.k==='op')throw new QErr('To compare in KQL, use == (two signs). One = gives a name to a column.');
+   const neg=t.v[0]==='!',o=t.v.replace('!','');
+   if(t.v==='matches'){p++;need('regex','Expected "matches regex"');return{n:'re',a,b:ad()}}
+   if(o==='in'||o==='in~'||o==='has_any'||o==='has_all'){p++;return{n:'in',o,neg,a,l:list()}}
+   if(o==='between'){p++;need('(','Expected ( after between');const x=ad();need('..','Expected two dots between the limits, for example between (1 .. 5)');const y=ad();need(')');return{n:'btw',neg,a,x,y}}
+   if(SOPS.includes(o)){p++;return{n:'so',o,neg,a,b:ad()}}
+   if(t.k==='id'&&['like','LIKE','AND','OR','NOT','IN','is','not'].includes(t.v))throw new QErr(`${/like/i.test(t.v)?'This app does not support':'KQL does not know'} ${t.v} here. `+(/and|or/i.test(t.v)?'Write and / or in small letters.':/like/i.test(t.v)?'Use contains, has, startswith or endswith.':'Use in, !in, != or not( ).'));
+   return a};
+  const ad=()=>{let a=mu();for(;;){const t=pe();if(t.k==='op'&&(t.v==='+'||t.v==='-')){p++;a={n:'ar',o:t.v,a,b:mu()}}else return a}};
+  const mu=()=>{let a=un();for(;;){const t=pe();if(t.k==='op'&&'*/%'.includes(t.v)){p++;a={n:'ar',o:t.v,a,b:un()}}else return a}};
+  const un=()=>eat('-')?{n:'neg',a:un()}:post();
+  const post=()=>{let a=pr();while(eat('[')){const i=un();need(']');a={n:'idx',a,i}}return a};
+  const pr=()=>{const t=tk[p];if(eat('(')){const e=or();need(')','A bracket ( has no closing bracket');return e}
+   if(t.k==='str'||t.k==='num'||t.k==='ts'){p++;return{n:'lit',t:{str:'string',num:t.t,ts:T.ts}[t.k],v:t.v}}
+   if(t.k==='datetime'){p++;return{n:'lit',t:T.dt,v:parseDT(t.v)}}
+   if(t.k==='timespan'){p++;const m=/^(\d+(?:\.\d+)?)(d|h|m|s|ms)$/.exec(t.v);if(!m)throw new QErr('Write a time value like 5m, 1h or 1d.');return{n:'lit',t:T.ts,v:new TS(+m[1]*UNIT[m[2]])}}
+   if(t.k==='dynamic'){p++;let v;try{v=JSON.parse(t.raw.replace(/'/g,'"'))}catch(e){throw new QErr('dynamic() needs a list like dynamic(["a", "b"]).')}return{n:'lit',t:'dynamic',v}}
+   if(t.k==='id'){p++;if(t.v==='true'||t.v==='false')return{n:'lit',t:'bool',v:t.v==='true'};if(is('(')){const nm=t.v;need('(');const l=[];if(!is(')'))do{if(is('*')){p++;l.push({n:'star'})}else l.push(or())}while(eat(','));need(')',`${nm}( has no closing bracket. Expected )`);return{n:'fn',f:nm,l}}return{n:'col',c:t.v}}
+   if(t.v==='*')throw new QErr('* is not possible here.');
+   throw new QErr(`Expected a value or a column, but found ${shown(t)}.`)};
+  /* ---- tree to a typed function ---- */
+  const F=(t,f)=>({t,f});
+  const same=(a,b,w)=>{if(a.t===b.t||isNum(a.t)&&isNum(b.t)||a.t==='dynamic'||b.t==='dynamic')return;throw new QErr(`${w}: one side is ${a.t}, the other side is ${b.t}.`+((a.t==='string'&&isNum(b.t))||(b.t==='string'&&isNum(a.t))?' Use quotes for text and no quotes for a number.':a.t===T.dt||b.t===T.dt?' Write a time as datetime(2027-01-13 14:00) or ago(1d).':''))};
+  const sc={tostring:['string',str],strlen:['long',x=>String(x??'').length,'string'],tolower:['string',x=>x.toLowerCase(),'string'],toupper:['string',x=>x.toUpperCase(),'string'],isempty:['bool',x=>x==null||x===''],isnotempty:['bool',x=>!(x==null||x==='')],isnull:['bool',x=>x==null],isnotnull:['bool',x=>x!=null],hourofday:['int',x=>x.getUTCHours(),T.dt],dayofweek:[T.ts,x=>new TS(x.getUTCDay()*864e5),T.dt],startofday:[T.dt,x=>new Date(Math.floor(x/864e5)*864e5),T.dt],startofhour:[T.dt,x=>new Date(Math.floor(x/36e5)*36e5),T.dt],array_length:['long',x=>Array.isArray(x)?x.length:null,'dynamic'],abs:['=',x=>Math.abs(x),'num'],
+   toint:['int',x=>{const s=str(x).trim();return s===''||isNaN(s)?null:Math.trunc(+s)}],tolong:['long',x=>{const s=str(x).trim();return s===''||isNaN(s)?null:Math.trunc(+s)}],todouble:['real',x=>{const s=str(x).trim();return s===''||isNaN(s)?null:+s}],todatetime:[T.dt,x=>x instanceof Date?x:parseDT(x)],ipv4_is_private:['bool',x=>['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16'].some(c=>cidr(x,c)),'string']};sc.toreal=sc.todouble;
+  const AG=['count','countif','dcount','dcountif','sum','sumif','avg','avgif','min','max','make_set','make_list','arg_max','arg_min','take_any','any'];
+  const FN=[...Object.keys(sc),'ago','now','bin','floor','iff','iif','case','strcat','split','extract','replace_string','format_datetime','round','not','coalesce','ipv4_is_in_range','datetime_diff','indexof','substring',...AG];
+  function comp(e,S,agg){const C=x=>comp(x,S,agg),arg=(n,a,b)=>{if(e.l.length<a||e.l.length>b)throw new QErr(`${n}() needs ${a===b?a:`${a} to ${b}`} value${b===1?'':'s'}, but it has ${e.l.length}.`)},want=(x,t,n)=>{if(x.t!==t&&x.t!=='dynamic'&&!(t==='num'&&isNum(x.t)))throw new QErr(`${n}() needs a ${t==='num'?'number':t}, but it has a ${x.t}.`);return x};
+   switch(e.n){
+   case'lit':return F(e.t,()=>e.v);
+   case'star':throw new QErr('* is not possible here.');
+   case'col':{if(agg){const g=agg.keys.find(k=>k.name===e.c);if(g)return F(g.t,x=>x.key[g.name]);}
+     else if(Object.hasOwn(S,e.c))return F(S[e.c],r=>r[e.c]);
+     if(Object.hasOwn(lets,e.c)&&lets[e.c].n)return comp(lets[e.c],{},null);
+     if(agg&&Object.hasOwn(S,e.c))throw new QErr(`${e.c} must be in the "by" part, or in a function such as count(), max() or make_set().`);
+     throw new QErr(`There is no column ${e.c} at this step.`+(FN.includes(e.c)?` If it is a function, add brackets: ${e.c}().`:near(e.c,Object.keys(S))||(/^\d/.test(e.c)?'':' If it is text, put it in quotes.')))}
+   case'or':case'and':{const a=C(e.a),b=C(e.b);if(a.t!=='bool'||b.t!=='bool')throw new QErr(`Both sides of "${e.n}" must be a full test. Write the column again: A == 1 ${e.n} A == 2.`);return F('bool',e.n==='or'?r=>a.f(r)||b.f(r):r=>a.f(r)&&b.f(r))}
+   case'cmp':{const a=C(e.a),b=C(e.b),o=e.o,mix=(o==='=='||o==='!=')&&(a.t==='string'&&isNum(b.t)||isNum(a.t)&&b.t==='string');if(!mix)same(a,b,`You cannot compare these with ${o}`);if(mix)return F('bool',r=>{const x=str(a.f(r)).trim(),y=str(b.f(r)).trim();return(x!==''&&y!==''&&+x===+y)===(o==='==')});if(o==='=~'||o==='!~'){if(a.t!=='string')throw new QErr(`${o} works only with text.`);return F('bool',r=>(String(a.f(r)??'').toLowerCase()===String(b.f(r)??'').toLowerCase())===(o==='=~'))}
+     if(o==='=='||o==='!=')return F('bool',r=>{const x=a.f(r),y=b.f(r);if(x==null||y==null)return o==='!='&&x!==y;return(x.valueOf()===y.valueOf())===(o==='==')});
+     if(a.t==='string'||b.t==='string')throw new QErr(`In this app, ${o} works only with numbers and times. To change text to a number, use toint().`);
+     const g={'<':(x,y)=>x<y,'>':(x,y)=>x>y,'<=':(x,y)=>x<=y,'>=':(x,y)=>x>=y}[o];return F('bool',r=>{const x=a.f(r),y=b.f(r);return x!=null&&y!=null&&g(+x,+y)})}
+   case're':{const a=C(e.a),b=C(e.b);if(a.t!=='string')throw new QErr('matches regex works only with text.');const q=rx(b.f({}));return F('bool',r=>q.test(a.f(r)??''))}
+   case'so':{const a=C(e.a),b=C(e.b),cs=e.o.endsWith('_cs'),o=e.o.replace('_cs','');if(a.t!=='string'&&a.t!=='dynamic')throw new QErr(`${e.o} works only with text. ${e.a.c||'The left side'} is ${a.t}.`);if(b.t!=='string')throw new QErr(`${e.o} needs text in quotes.`);
+     const lo=x=>cs?String(x??''):String(x??'').toLowerCase();const g={has:(x,y)=>term(x,y,cs),contains:(x,y)=>lo(x).includes(lo(y)),startswith:(x,y)=>lo(x).startsWith(lo(y)),endswith:(x,y)=>lo(x).endsWith(lo(y))}[o];return F('bool',r=>g(a.t==='dynamic'?str(a.f(r)):a.f(r),b.f(r))!==e.neg)}
+   case'in':{const a=C(e.a),ci=e.o!=='in';let vals=null;const tab=e.l.length===1&&e.l[0].n==='col'&&lets[e.l[0].c]&&lets[e.l[0].c].rows?lets[e.l[0].c]:null;
+     if(tab){const c=Object.keys(tab.S)[0];same(a,F(tab.S[c]),'This app cannot use "in" with this list');vals=tab.rows.map(r=>r[c])}
+     else vals=e.l.flatMap(x=>{const b=comp(x,{},null);if(b.t!=='dynamic')same(a,b,`This app cannot use "${e.o}" with this list`);return b.f({})});
+     if(e.o==='has_any')return F('bool',r=>vals.some(v=>term(a.f(r),v)));if(e.o==='has_all')return F('bool',r=>vals.every(v=>term(a.f(r),v)));
+     const k=v=>v==null?'':ci?String(v).toLowerCase():v instanceof Date?+v:v,st=new Set(vals.map(k));return F('bool',r=>st.has(k(a.f(r)))!==e.neg)}
+   case'btw':{const a=C(e.a),x=C(e.x),y=C(e.y);const y2=a.t===T.dt&&y.t===T.ts?F(T.dt,r=>new Date(+x.f(r)+y.f(r).ms)):y;same(a,x,'You cannot use between with these');same(a,y2,'You cannot use between with these');if(a.t==='string')throw new QErr('between works only with numbers and times.');return F('bool',r=>{const v=a.f(r);if(v==null)return false;return(+v>=+x.f(r)&&+v<=+y2.f(r))!==e.neg})}
+   case'neg':{const a=C(e.a);if(a.t===T.ts)return F(a.t,r=>new TS(-a.f(r).ms));want(a,'num','-');return F(a.t==='int'?'long':a.t,r=>-a.f(r))}
+   case'ar':{const a=C(e.a),b=C(e.b),o=e.o,A=a.t,Bt=b.t;let t,w=x=>x;
+     if(isNum(A)&&isNum(Bt)){t=A==='real'||Bt==='real'?'real':'long';if(o==='/'&&t==='long')w=Math.trunc}
+     else if(o==='-'&&A===T.dt&&Bt===T.dt){t=T.ts;w=x=>new TS(x)}else if((o==='+'||o==='-')&&A===T.dt&&Bt===T.ts){t=T.dt;w=x=>new Date(x)}else if((o==='+'||o==='-')&&A===T.ts&&Bt===T.ts){t=T.ts;w=x=>new TS(x)}else if(o==='/'&&A===T.ts&&Bt===T.ts)t='real';
+     else if(o==='*'&&(A===T.ts&&isNum(Bt)||isNum(A)&&Bt===T.ts)){t=T.ts;w=x=>new TS(x)}
+     else throw new QErr(`You cannot use ${o} with ${A} and ${Bt}.`+(A==='string'&&o==='+'?' To join text, use strcat().':''));
+     return F(t,r=>{const x=a.f(r),y=b.f(r);if(x==null||y==null)return null;if((o==='/'||o==='%')&&+y===0)return o==='/'&&t==='real'&&A!==T.ts?(+x/0):null;return w(o==='+'?+x+ +y:o==='-'?x-y:o==='*'?x*y:o==='/'?x/y:x%y)})}
+   case'idx':{const a=C(e.a),i=C(e.i);if(a.t!=='dynamic')throw new QErr('[0] works only with a list, for example split(Name, ".")[0].');return F('dynamic',r=>{const l=a.f(r);if(!Array.isArray(l))return null;let k=i.f(r);if(k<0)k+=l.length;return l[k]??null})}
+   case'fn':return fn(e,S,agg,C,arg,want)}}
+  function fn(e,S,agg,C,arg,want){const f=e.f,l=e.l;
+   if(AG.includes(f)){if(!agg)throw new QErr(`${f}() works only inside summarize.`);const R=x=>comp(x,S,null),B=x=>{const b=R(x);if(b.t!=='bool')throw new QErr(`${f}() needs a test, for example EventID == 4625.`);return b};
+    const nn=(g,a)=>g.rows.map(a.f).filter(v=>v!=null);
+    if(f==='count'){if(l.length)throw new QErr('count() has no value between the brackets. To count with a test, use countif().');return F('long',g=>g.rows.length)}
+    if(f==='countif'){arg(f,1,1);const b=B(l[0]);return F('long',g=>g.rows.filter(b.f).length)}
+    if(f==='dcount'||f==='dcountif'){arg(f,f==='dcount'?1:2,f==='dcount'?2:3);const a=R(l[0]),b=f==='dcountif'?B(l[1]):null;return F('long',g=>new Set((b?g.rows.filter(b.f):g.rows).map(a.f).filter(v=>v!=null&&v!=='').map(key)).size)}
+    if(f==='sum'||f==='avg'||f==='sumif'||f==='avgif'){const c=f.endsWith('if');arg(f,c?2:1,c?2:1);const a=want(R(l[0]),'num',f),b=c?B(l[1]):null;return F(f[0]==='s'?(a.t==='real'?'real':'long'):'real',g=>{const v=nn(b?{rows:g.rows.filter(b.f)}:g,a),s=v.reduce((x,y)=>x+y,0);return f[0]==='s'?s:v.length?s/v.length:null})}
+    if(f==='min'||f==='max'){arg(f,1,1);const a=R(l[0]);if(a.t==='string')throw new QErr(`In this app, ${f}() works only with numbers and times.`);return F(a.t,g=>nn(g,a).reduce((x,y)=>x==null?y:(f==='max'?+y>+x:+y<+x)?y:x,null))}
+    if(f==='make_set'||f==='make_list'){arg(f,1,2);const a=R(l[0]),n=l[1]?R(l[1]).f({}):1048576;return F('dynamic',g=>{const v=nn(g,a).map(x=>x instanceof Date?str(x):x);return(f==='make_set'?[...new Set(v)]:v).slice(0,n)})}
+    if(f==='take_any'||f==='any'){arg(f,1,1);const a=R(l[0]);return F(a.t,g=>nn(g,a)[0]??null)}
+    throw new QErr(`${f}() must stand alone: summarize ${f}(TimeGenerated, *) by ...`)}
+   if(sc[f]){arg(f,1,1);const[t,g,w]=sc[f],a=w?want(C(l[0]),w,f):C(l[0]);return F(t==='='?a.t:t,r=>{const v=a.f(r);return v==null&&!/^(is|tostring)/.test(f)?(t==='string'?'':null):g(v)})}
+   const A=()=>l.map(C);
+   switch(f){
+   case'now':return F(T.dt,()=>new Date(now));
+   case'ago':{arg(f,1,1);const a=C(l[0]);if(a.t!==T.ts)throw new QErr('ago() needs a time value, for example ago(24h).');return F(T.dt,r=>new Date(now-a.f(r).ms))}
+   case'bin':case'floor':{arg(f,2,2);const[a,b]=A();if(a.t===T.dt&&b.t!==T.ts)throw new QErr('For a time column, bin() needs a time value, for example bin(TimeGenerated, 1h).');if(a.t!==T.dt&&!isNum(a.t)&&a.t!==T.ts)throw new QErr('bin() needs a time or a number.');return F(isNum(a.t)&&b.t==='real'?'real':a.t,r=>{const v=a.f(r);if(v==null)return null;const s=+b.f(r),x=Math.floor(+v/s)*s;return a.t===T.dt?new Date(x):a.t===T.ts?new TS(x):x})}
+   case'iff':case'iif':{arg(f,3,3);const[a,b,c]=A();if(a.t!=='bool')throw new QErr('The first value in iff() must be a test.');same(b,c,'The two results of iff() must have the same type');return F(b.t,r=>a.f(r)?b.f(r):c.f(r))}
+   case'case':{if(l.length<3||l.length%2===0)throw new QErr('case() needs pairs of test and result, then one last result.');const a=A();return F(a[1].t,r=>{for(let i=0;i<a.length-1;i+=2)if(a[i].f(r))return a[i+1].f(r);return a[a.length-1].f(r)})}
+   case'not':{arg(f,1,1);const a=C(l[0]);if(a.t!=='bool')throw new QErr('not() needs a test.');return F('bool',r=>!a.f(r))}
+   case'strcat':{const a=A();return F('string',r=>a.map(x=>str(x.f(r))).join(''))}
+   case'coalesce':{const a=A();return F(a[0].t,r=>{for(const x of a){const v=x.f(r);if(v!=null&&v!=='')return v}return null})}
+   case'split':{arg(f,2,3);const[a,b,c]=A();want(a,'string',f);return F('dynamic',r=>{const v=String(a.f(r)??'').split(b.f(r));return c?[v[c.f(r)]??'']:v})}
+   case'extract':{arg(f,3,4);const[a,b,c]=A();want(c,'string',f);const q=rx(a.f({}));return F('string',r=>{const m=q.exec(c.f(r)??'');return m?m[b.f(r)]??'':''})}
+   case'replace_string':{arg(f,3,3);const[a,b,c]=A();return F('string',r=>String(a.f(r)??'').split(b.f(r)).join(c.f(r)))}
+   case'substring':{arg(f,2,3);const[a,b,c]=A();return F('string',r=>String(a.f(r)??'').substr(b.f(r),c?c.f(r):undefined))}
+   case'indexof':{arg(f,2,2);const[a,b]=A();return F('long',r=>String(a.f(r)??'').indexOf(b.f(r)))}
+   case'format_datetime':{arg(f,2,2);const[a,b]=A();want(a,T.dt,f);return F('string',r=>fmtDT(a.f(r),b.f(r)))}
+   case'round':{arg(f,1,2);const[a,b]=A();want(a,'num',f);return F('real',r=>{const v=a.f(r);if(v==null)return null;const m=10**(b?b.f(r):0);return Math.round(v*m)/m})}
+   case'datetime_diff':{arg(f,3,3);const[a,b,c]=A(),u=a.f({}),m={second:1e3,minute:6e4,hour:36e5,day:864e5}[u];if(!m)throw new QErr('datetime_diff() in this app knows second, minute, hour and day.');return F('long',r=>Math.floor(+b.f(r)/m)-Math.floor(+c.f(r)/m))}
+   case'ipv4_is_in_range':{arg(f,2,2);const[a,b]=A();want(a,'string',f);return F('bool',r=>cidr(a.f(r),b.f(r))===true)}}
+   throw new QErr(`This app does not know the function ${f}().`+near(f,FN))}
+  /* ---- pipeline ---- */
+  const named=()=>{let nm=null;if((pe().k==='id')&&tk[p+1].k==='op'&&tk[p+1].v==='='){nm=ident();p++}return{nm,e:or()}};
+  const autoName=(e,i)=>{if(e.n==='col')return e.c;if(e.n==='fn'){let z=e.l[0];if(AG.includes(e.f))while(z&&z.n==='fn')z=z.l[0];const a=z&&z.n==='col'?z.c:'';if(['count','countif'].includes(e.f))return e.f+'_';if(e.f==='make_set')return'set_'+a;if(e.f==='make_list')return'list_'+a;if(['take_any','any'].includes(e.f))return a;if(AG.includes(e.f))return e.f+'_'+a;if(['bin','floor','tostring','toint','tolong','todouble','todatetime'].includes(e.f)&&a)return a}if(e.n==='idx'&&(e.a.n==='col'||e.a.n==='fn'&&e.a.l[0]&&e.a.l[0].n==='col'))return(e.a.c||e.a.l[0].c)+'_'+(e.i.v??'');return'Column'+i};
+  const commas=f=>{const o=[];do o.push(f());while(eat(','));return o};
+  const uniq=(S,n)=>{if(!(n in S))return n;let i=1;while(n+i in S)i++;return n+i};
+  function dir(){let d=-1;if(eat('asc'))d=1;else if(eat('desc'))d=-1;if(eat('nulls')){if(!eat('first')&&!eat('last'))throw new QErr('Write nulls first or nulls last.')}return d}
+  const sorter=(ks)=>(x,y)=>{for(const[k,d]of ks){const c=cmp(k.f(x),k.f(y));if(c)return c*d}return 0};
+  function pipe(){let t;const nt=pe();const nm=ident('a table name, for example SecurityEvent');
+   if(Object.hasOwn(lets,nm)&&lets[nm].rows)t={S:{...lets[nm].S},rows:lets[nm].rows.slice()};else if(Object.hasOwn(tables,nm))t={S:{...tables[nm].S},rows:tables[nm].rows.slice()};
+   else throw new QErr(Object.hasOwn(lets,nm)?`${nm} is one value, not a table.`:NOOP.includes(nm)?`This app does not support ${nm}. Start with a table name.`:`There is no table ${nm}.`+(near(nm,Object.keys(tables))||' Table names are in the field list.'));
+   while(eat('|')){const o=pe();if(o.k!=='id')throw new QErr(`Expected a command after |, but found ${shown(o)}.`);p++;const S=t.S;
+    switch(o.v){
+    case'where':case'filter':{const e=comp(or(),S);if(e.t!=='bool')throw new QErr('where needs a test, for example where EventID == 4625.');t.rows=t.rows.filter(e.f);break}
+    case'take':case'limit':{const n=pe();if(n.k!=='num')throw new QErr(`${o.v} needs a number.`);p++;t.rows=t.rows.slice(0,n.v);break}
+    case'count':t={S:{Count:'long'},rows:[{Count:t.rows.length}]};break;
+    case'extend':{const c=commas(named).map(x=>({nm:x.nm,e:x.e,c:comp(x.e,S)}));const S2={...S};let i=1;for(const x of c){x.nm=x.nm||autoName(x.e,i++);S2[x.nm]=x.c.t}t={S:S2,rows:t.rows.map(r=>{const q={...r};for(const x of c)q[x.nm]=x.c.f(r);return q})};break}
+    case'project':{const S2={};let i=1;const c=commas(named).map(x=>{const g=comp(x.e,S);let n=x.nm||autoName(x.e,i);if(!x.nm&&n==='Column'+i)i++;if(n in S2){if(x.nm||x.e.n==='col')throw new QErr(`The column ${n} is in project two times.`);n=uniq(S2,n)}S2[n]=g.t;return[n,g]});t={S:S2,rows:t.rows.map(r=>{const q={_id:r._id};for(const[n,g]of c)q[n]=g.f(r);return q})};break}
+    case'project-away':{const S2={...S};for(const c of commas(()=>ident('a column'))){if(!(c in S))throw new QErr(`There is no column ${c} at this step.`+near(c,Object.keys(S)));delete S2[c]}t={S:S2,rows:t.rows};break}
+    case'project-rename':{const m={};commas(()=>{const a=ident('a new name');need('=');const b=ident('a column');if(!(b in S))throw new QErr(`There is no column ${b} at this step.`+near(b,Object.keys(S)));m[b]=a});const S2={};for(const k in S)S2[m[k]||k]=S[k];t={S:S2,rows:t.rows.map(r=>{const q={_id:r._id};for(const k in S)q[m[k]||k]=r[k];return q})};break}
+    case'distinct':{let cs;if(eat('*'))cs=Object.keys(S).map(k=>[k,F(S[k],r=>r[k])]);else cs=commas(()=>{const e=or();return[autoName(e,1),comp(e,S)]});const S2={},seen=new Set(),out=[];for(const[n,g]of cs){if(g.t==='dynamic')throw new QErr('distinct needs plain values. Use tostring() first.');S2[n]=g.t}for(const r of t.rows){const q={};for(const[n,g]of cs)q[n]=g.f(r);const k=cs.map(c=>key(q[c[0]])).join('\u0001');if(!seen.has(k)){seen.add(k);out.push(q)}}t={S:S2,rows:out};break}
+    case'order':case'sort':{need('by',`Write ${o.v} by`);const ks=commas(()=>{const k=comp(or(),S);return[k,dir()]});t.rows=t.rows.slice().sort(sorter(ks));break}
+    case'top':{const n=pe();if(n.k!=='num')throw new QErr('top needs a number: top 5 by count_.');p++;need('by','Write top 5 by a column. Expected by');const ks=commas(()=>{const k=comp(or(),S);return[k,dir()]});t.rows=t.rows.slice().sort(sorter(ks)).slice(0,n.v);break}
+    case'summarize':{const ag=[];if(!is('by')&&pe().k!=='end'&&!is('|')&&!is(';'))ag.push(...commas(named));let ks=[];if(eat('by')){let i=1;ks=commas(named).map(x=>{const g=comp(x.e,S);if(g.t==='dynamic')throw new QErr('The "by" column has the type dynamic. Use tostring() around it.');const n=x.nm||autoName(x.e,i);if(!x.nm&&n==='Column'+i)i++;return{name:n,t:g.t,f:g.f}})}
+      if(!ag.length&&!ks.length)throw new QErr('summarize needs a function, for example summarize count() by Computer.');
+      const S2={};ks.forEach(k=>S2[k.name]=k.t);const cols=[];let ci=ks.filter(k=>/^Column\d+$/.test(k.name)).length+1;
+      for(const x of ag){const e=x.e;if(e.n==='fn'&&(e.f==='arg_max'||e.f==='arg_min')){if(e.l.length<2)throw new QErr(`${e.f}() needs a column and then * or more columns.`);const by=comp(e.l[0],S),names=e.l.slice(1).flatMap(y=>y.n==='star'?Object.keys(S).filter(k=>!(k in S2)&&!(e.l[0].n==='col'&&k===e.l[0].c)):y.n==='col'&&y.c in S?[y.c]:(()=>{throw new QErr(`There is no column ${y.c||''} at this step.`)})());const main=x.nm||(e.l[0].n==='col'?e.l[0].c:e.f+'_');const pick=g=>{let b=null,bv=null;for(const r of g.rows){const v=by.f(r);if(v!=null&&(bv==null||(e.f==='arg_max'?+v>+bv:+v<+bv))){b=r;bv=v}}return b};const c=g=>g._p||(g._p={}),id=cols.length;const P=g=>c(g)[id]!==undefined?c(g)[id]:(c(g)[id]=pick(g));
+         const m=uniq(S2,main);S2[m]=by.t;cols.push([m,g=>{const r=P(g);return r&&by.f(r)}]);for(const n of names){const u=uniq(S2,n);S2[u]=S[n];cols.push([u,g=>{const r=P(g);return r?r[n]:null}])}continue}
+       const g=comp(e,S,{keys:ks});let n=x.nm||autoName(e,ci);if(!x.nm&&n==='Column'+ci)ci++;if(n in S2){if(x.nm)throw new QErr(`The name ${n} is used two times in summarize.`);n=uniq(S2,n)}S2[n]=g.t;cols.push([n,g.f])}
+      const G=new Map();for(const r of t.rows){const kv={};let k='';for(const q of ks){const v=q.f(r);kv[q.name]=v;k+=key(v)+'\u0001'}let g=G.get(k);if(!g)G.set(k,g={key:kv,rows:[]});g.rows.push(r)}
+      if(!ks.length&&!G.size)G.set('',{key:{},rows:[]});
+      t={S:S2,rows:[...G.values()].map(g=>{const q={...g.key};for(const[n,f]of cols)q[n]=f(g);return q})};break}
+    default:if(NOOP.includes(o.v))throw new QErr(`${o.v} is real KQL, but this app does not support it. You do not need it for these tasks.`);
+     throw new QErr(`KQL has no command ${o.v}.`+(near(o.v,OPS)||(['stats','table','head','fields','eval','search','dedup'].includes(o.v)?' That is an SPL command.':'')))}
+    }
+   return t}
+  while(is('let')){p++;const n=ident('a name after let');need('=');const t=pe();if(t.k==='id'&&(tables[t.v]||(t.v in lets&&lets[t.v].rows)))lets[n]=pipe();else{const e=or(),c=comp(e,{}),v=c.f({});lets[n]={n:'lit',t:c.t,v}}need(';','A let line must end with ;')}
+  if(pe().k==='end')throw new QErr('Write a search first.');
+  const t=pipe();eat(';');const e=pe();
+  if(e.k!=='end'){if(is('=')&&tk[p-1].k==='id')throw new QErr('To compare in KQL, use == (two signs). One = gives a name to a column.');if(is(')'))throw new QErr('There is a ) too many.');throw new QErr(`KQL did not expect ${shown(e)} here.`+(['AND','OR','NOT'].includes(e.v)?' Write and / or in small letters.':OPS.includes(e.v)?' Is a | missing before it?':''))}
+  return{cols:Object.keys(t.S),types:t.S,rows:t.rows,tips:[]}}
+ return{run,str,lex,OPS}})();
+
+/* A small search engine for a part of SPL. It works on arrays in the browser. */
+const SPL=(()=>{
+ const CMDS=['search','where','eval','stats','top','rare','sort','table','fields','rename','dedup','head','tail','bin','bucket','timechart','rex','convert'];
+ const NOOP=['join','append','appendcols','transaction','tstats','lookup','inputlookup','outputlookup','eventstats','streamstats','chart','fillnull','regex','iplocation','geostats','map','makemv','mvexpand','spath','xyseries','untable','collect','datamodel','pivot','addtotals','addcoltotals','delta','trendline','predict','makeresults','metadata','format','return','multisearch','union','cluster','anomalydetection','from','reverse','nomv','extract','kv','erex','replace','filldown','accum','set','loadjob','savedsearch','rest','dbxquery','abstract','highlight','head'];
+ const num=v=>typeof v==='number'?v:typeof v==='string'&&/^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(v)?+v:null;
+ const sh=v=>v==null?'':Array.isArray(v)?v.map(sh).join('\n'):typeof v==='number'?String(Math.round(v*1e6)/1e6):v===true?'True':v===false?'False':String(v);
+ const has=v=>v!==undefined&&v!==null&&v!=='';
+ const p2=(x,n=2)=>String(x).padStart(n,'0'),MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),DAY='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+ const strf=(t,f)=>{if(t==null)return null;const d=new Date(t*1e3);return f.replace(/%F/g,'%Y-%m-%d').replace(/%T/g,'%H:%M:%S').replace(/%([YmdHMSyBbAajepIZsN%])/g,(_,c)=>({Y:d.getUTCFullYear(),y:p2(d.getUTCFullYear()%100),m:p2(d.getUTCMonth()+1),d:p2(d.getUTCDate()),e:String(d.getUTCDate()).padStart(2,' '),H:p2(d.getUTCHours()),I:p2(d.getUTCHours()%12||12),p:d.getUTCHours()<12?'AM':'PM',M:p2(d.getUTCMinutes()),S:p2(d.getUTCSeconds()),b:MON[d.getUTCMonth()],B:MON[d.getUTCMonth()],A:DAY[d.getUTCDay()],a:DAY[d.getUTCDay()].slice(0,3),j:'',Z:'UTC',s:Math.floor(t),N:'000','%':'%'}[c]))};
+ const SPAN={s:1,sec:1,secs:1,second:1,seconds:1,m:60,min:60,mins:60,minute:60,minutes:60,h:3600,hr:3600,hrs:3600,hour:3600,hours:3600,d:86400,day:86400,days:86400,w:604800,week:604800,weeks:604800};
+ const span=s=>{const m=/^(\d+)?([a-z]+)$/i.exec(s);if(m&&SPAN[m[2]])return(+m[1]||1)*SPAN[m[2]];if(/^\d+$/.test(s))return+s;throw new QErr(`span=${s} is not a time value. Write span=5m, span=1h or span=1d.`)};
+ const snap=(t,u)=>{const n=SPAN[u];if(!n)throw new QErr(`@${u} is not a time unit that this app knows.`);return n===604800?Math.floor((t+345600)/n)*n-345600:Math.floor(t/n)*n};
+ const time=(s,now)=>{let m;if(s==='now'||s==='now()')return now;if(/^\d{9,10}$/.test(s))return+s;if(m=/^(\d\d?)\/(\d\d?)\/(\d{4}):(\d\d?):(\d\d?):(\d\d?)$/.exec(s))return Date.UTC(+m[3],m[1]-1,+m[2],+m[4],+m[5],+m[6])/1e3;
+  if(m=/^([-+]\d*[a-z]+)?(@[a-z]+)?([-+]\d+[a-z]+)?$/i.exec(s)){if(s){let t=now;const add=x=>{const q=/^([-+])(\d*)([a-z]+)$/i.exec(x);if(!SPAN[q[3]])throw new QErr(`${x} is not a time value that this app knows.`);t+=(q[1]==='-'?-1:1)*(+q[2]||1)*SPAN[q[3]]};if(m[1])add(m[1]);if(m[2])t=snap(t,m[2].slice(1));if(m[3])add(m[3]);return t}}
+  throw new QErr(`The time ${s} is not correct. Write -24h, -1d@d or 01/13/2027:03:00:00.`)};
+ const wild=s=>new RegExp('^'+s.split('*').map(x=>x.replace(/[.+?^${}()|[\]\\]/g,'\\$&')).join('[\\s\\S]*')+'$','i');
+ const rx=(s)=>{let f='';s=s.replace(/\(\?P</g,'(?<').replace(/^\(\?i\)/,()=>(f='i',''));try{return new RegExp(s,f)}catch(e){throw new QErr(`The pattern ${s} is not a correct regular expression.`)}};
+ const unq=s=>s.replace(/\\(["\\])/g,'$1');
+ /* split at | outside quotes */
+ function pipes(s){const o=[''];let q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q&&c==='\\'){o[o.length-1]+=c+(s[++i]??'');continue}if(c==='"')q=!q;if(!q&&s.startsWith('```',i)){const e=s.indexOf('```',i+3);if(e<0)throw new QErr('A comment has no closing ```.');i=e+2;continue}if(!q&&c==='[')throw new QErr('Searches inside [ ] are real SPL, but this app does not support them.');if(c==='|'&&!q)o.push('');else o[o.length-1]+=c}if(q)throw new QErr('A text has no closing quote.');return o.map(x=>x.trim())}
+ const raw=r=>r._raw;
+ /* ---- search command ---- */
+ function searchF(s,ctx,base){const tk=[];let i=0;while(i<s.length){const r=s.slice(i);let m;if(m=/^\s+/.exec(r)){i+=m[0].length;continue}if(m=/^"((?:[^"\\]|\\[\s\S])*)"/.exec(r)){tk.push({k:'q',v:unq(m[1])});i+=m[0].length;continue}if(m=/^(!=|<=|>=|==|=|<|>|\(|\)|,)/.exec(r)){tk.push({k:'o',v:m[0]});i+=m[0].length;continue}if(m=/^[^\s"=<>(),!]+(?:![^\s"=<>(),!]+)*|^!/.exec(r)){tk.push({k:'w',v:m[0]});i+=m[0].length;continue}throw new QErr(`SPL cannot read ${r.slice(0,8)}.`)}
+  let p=0;const is=(k,v)=>tk[p]&&tk[p].k===k&&(v===undefined||tk[p].v===v),W=v=>is('w',v),ix=new Set();let hasIx=false;
+  const or=()=>{let a=not();while(W('OR')){p++;const x=a,y=not();a=r=>x(r)||y(r)}return a};
+  const and=()=>{let a=or();while(p<tk.length&&!is('o',')')){if(W('AND'))p++;const x=a,y=or();a=r=>x(r)&&y(r)}return a};
+  const not=()=>{if(W('NOT')){p++;const a=not();return r=>!a(r)}return term()};
+  const val=(f,o,v)=>{if(f==='earliest'||f==='latest'){if(o!=='=')throw new QErr(`Write ${f}=value.`);const t=time(v,ctx.now);return f==='earliest'?r=>r._time>=t:r=>r._time<t}
+   if(o==='==')throw new QErr('In the search command, use one = sign. Two signs work in where and eval.');
+   if(f==='index'){hasIx=true;if(!v.includes('*')&&!ctx.ix.some(x=>x===v.toLowerCase()))ctx.tips.push(`There is no index ${v}.`+near(v,ctx.ix))}
+   if(f==='sourcetype'&&!v.includes('*')&&!ctx.st.includes(v.toLowerCase()))ctx.tips.push(`There is no sourcetype ${v}.`+near(v,ctx.st));
+   ctx.use(f);
+   if(o==='='||o==='!='){const neg=o==='!=';let g;const n=num(v);if(/^\d+\.\d+\.\d+\.\d+\/\d+$/.test(v))g=x=>cidr(x,v)===true;else if(v.includes('*')){const q=wild(v);g=x=>q.test(sh(x))}else{const l=v.toLowerCase();g=x=>sh(x).toLowerCase()===l||n!==null&&num(x)===n}
+    if(f==='index'||f==='sourcetype'||f==='host')ctx.seen=1;
+    return r=>{const x=r[f];if(!has(x))return false;return(Array.isArray(x)?x.some(g):g(x))!==neg}}
+   const n=num(v),g={'<':(a,b)=>a<b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'>=':(a,b)=>a>=b}[o];return r=>{const x=r[f];if(!has(x))return false;const y=num(x);return y!==null&&n!==null?g(y,n):g(sh(x),v)}};
+  const term=()=>{if(is('o','(')){p++;const a=and();if(!is('o',')'))throw new QErr('A bracket ( has no closing bracket.');p++;return a}
+   const t=tk[p++];if(!t)throw new QErr('The search ends too early. A value or a field is missing.');if(t.k==='o')throw new QErr(t.v===')'?'There is a ) too many, or the brackets are empty.':`A field name is missing before ${t.v}.`);
+   if(t.k==='w'&&['OR','AND'].includes(t.v))throw new QErr(`${t.v} needs a test on both sides.`);
+   if(is('o')&&['=','!=','<','>','<=','>=','=='].includes(tk[p].v)){const o=tk[p++].v,v=tk[p++];if(!v||v.k==='o')throw new QErr(`A value is missing after ${t.v}${o}.`);return val(t.v,o,v.v)}
+   if(W('IN')&&tk[p+1]&&tk[p+1].v==='('){p+=2;const l=[];while(!is('o',')')){if(!tk[p])throw new QErr('The list after IN has no closing bracket.');if(is('o',',')){p++;continue}if(tk[p].k==='o')throw new QErr('The list after IN is not correct. Write IN (401, 403).');l.push(val(t.v,'=',tk[p++].v))}p++;return r=>l.some(f=>f(r))}
+   if(t.k==='w'&&/^(or|and|not|in)$/.test(t.v))ctx.tips.push(`"${t.v}" in small letters is a word to search for. Write ${t.v.toUpperCase()} in capital letters.`);
+   const w=t.v;if(w==='*')return()=>true;const b=x=>x===undefined||!/[A-Za-z0-9]/.test(x);const q=w.split('*').map(x=>x.replace(/[.+?^${}()|[\]\\]/g,'\\$&')).join('[^\\s]*'),R=new RegExp(`(^|[^A-Za-z0-9])${q}($|[^A-Za-z0-9])`,'i');if(ctx.agg)ctx.tips.push(`"${w}" searches the original log text, which is not there after this step.`);return r=>R.test(r._raw||'')};
+  if(!tk.length){if(base)throw new QErr('Write a search first, for example index=windows EventCode=4625');throw new QErr('search needs a test.')}
+  const f=and();if(p<tk.length)throw new QErr('There is a ) too many.');if(base&&!hasIx)ctx.tips.push('Name an index, for example index=windows. Without it, this lab returns no events.');return{f,hasIx}}
+ /* ---- eval expressions ---- */
+ const EF={lower:x=>sh(x).toLowerCase(),upper:x=>sh(x).toUpperCase(),len:x=>sh(x).length,abs:x=>Math.abs(x),floor:x=>Math.floor(x),ceiling:x=>Math.ceil(x),ceil:x=>Math.ceil(x),trim:x=>sh(x).trim(),mvcount:x=>Array.isArray(x)?x.length:1};
+ const FN=[...Object.keys(EF),'if','case','like','match','cidrmatch','round','tonumber','tostring','isnull','isnotnull','coalesce','strftime','strptime','split','mvindex','substr','replace','now','null','true','false','in','mvjoin'];
+ function exprs(s,ctx){const tk=[];let i=0;while(i<s.length){const r=s.slice(i);let m;if(m=/^\s+/.exec(r)){i+=m[0].length;continue}if(m=/^"((?:[^"\\]|\\[\s\S])*)"/.exec(r)){tk.push({k:'s',v:unq(m[1])});i+=m[0].length;continue}if(m=/^'([^']*)'/.exec(r)){tk.push({k:'f',v:m[1]});i+=m[0].length;continue}if(r[0]==="'")throw new QErr("A field name in ' ' has no closing quote.");if(m=/^\d+(\.\d+)?/.exec(r)){const rest=/^[\w.]+/.exec(r)[0];if(/^\d+(\.\d+){2,}/.test(r))throw new QErr(`In where and eval, put text in quotes: "${rest}".`);if(rest!==m[0]&&/[A-Za-z_]/.test(rest))throw new QErr(`"${rest}" is not a number. Put text in quotes.`);tk.push({k:'n',v:+m[0]});i+=m[0].length;continue}if(m=/^(==|!=|<=|>=|[=<>+\-*\/%.(),])/.exec(r)){tk.push({k:'o',v:m[0]});i+=m[0].length;continue}if(m=/^[A-Za-z_][\w]*(?:\{\})?/.exec(r)){tk.push({k:'i',v:m[0]});i+=m[0].length;continue}throw new QErr(`SPL cannot read ${r[0]} here.`)}
+  let p=0;const is=v=>tk[p]&&(tk[p].k==='o'||tk[p].k==='i')&&tk[p].v===v,K=w=>tk[p]&&tk[p].k==='i'&&tk[p].v.toUpperCase()===w,sn=t=>t?t.v:'the end';
+  const T=x=>x===true;
+  const xor=()=>{let a=or();while(K('XOR')){p++;const x=a,y=or();a=r=>T(x(r))!==T(y(r))}return a};
+  const or=()=>{let a=and();while(K('OR')){p++;const x=a,y=and();a=r=>T(x(r))||T(y(r))}return a};
+  const and=()=>{let a=not();while(K('AND')){p++;const x=a,y=not();a=r=>T(x(r))&&T(y(r))}return a};
+  const not=()=>{if(K('NOT')){p++;const a=not();return r=>{const v=a(r);return v===null?null:!v}}return cmp()};
+  const cv=(o,a,b)=>r=>{const x=a(r),y=b(r);if(!has(x)||!has(y))return null;const t=(x,y)=>{const m=num(x),n=num(y),q=m!==null&&n!==null;const u=q?m:sh(x),w=q?n:sh(y);switch(o){case'=':case'==':return u===w;case'!=':return u!==w;case'<':return u<w;case'>':return u>w;case'<=':return u<=w;default:return u>=w}};return Array.isArray(x)?x.some(z=>t(z,y)):t(x,y)};
+  const cmp=()=>{const a=cat();const t=tk[p];if(!t)return a;if(t.k==='o'&&['=','==','!=','<','>','<=','>='].includes(t.v)){p++;const at=p,b=cat();if(tk[at].k==='s'&&tk[at].v.includes('*')&&p===at+1)ctx.tips.push(`In where and eval, * is a normal character. Use like(field, "%text%") or the search command.`);if(tk[at].k==='i'&&p===at+1&&!ctx.known(tk[at].v)&&!/^(true|false|null)$/.test(tk[at].v))ctx.tips.push(`${tk[at].v} has no quotes, so SPL reads it as a field name. Put text in quotes: "${tk[at].v}".`);return cv(t.v,a,b)}
+   if(K('LIKE')){p++;const b=cat();return r=>like(a(r),b(r))}
+   if(K('IN')){p++;if(!is('('))throw new QErr('Write IN ("a", "b").');p++;const l=args();return r=>l.some(x=>cv('=',a,x)(r)===true)}return a};
+  const like=(x,y)=>has(x)?new RegExp('^'+sh(y).replace(/[.+*?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'[\\s\\S]*').replace(/_/g,'[\\s\\S]')+'$').test(sh(x)):null;
+  const cat=()=>{let a=add();while(is('.')){p++;const x=a,y=add();a=r=>{const u=x(r),v=y(r);return u==null||v==null?null:sh(u)+sh(v)}}return a};
+  const ar=(o,a,b)=>r=>{const x=a(r),y=b(r);if(x==null||y==null)return null;const m=num(x),n=num(y);if(m===null||n===null)return o==='+'&&typeof x==='string'&&typeof y==='string'?x+y:null;if((o==='/'||o==='%')&&n===0)return null;return o==='+'?m+n:o==='-'?m-n:o==='*'?m*n:o==='/'?m/n:m%n};
+  const add=()=>{let a=mul();while(is('+')||is('-')){const o=tk[p++].v;a=ar(o,a,mul())}return a};
+  const mul=()=>{let a=un();while(is('*')||is('/')||is('%')){const o=tk[p++].v;a=ar(o,a,un())}return a};
+  const un=()=>{if(is('-')){p++;const a=un();return r=>{const v=num(a(r));return v===null?null:-v}}return pr()};
+  const args=()=>{const l=[];if(!is(')'))do l.push(xor());while(is(',')&&++p);if(!is(')'))throw new QErr('A closing bracket ) is missing.');p++;return l};
+  const pr=()=>{const t=tk[p++];if(!t)throw new QErr('A value is missing at the end.');if(t.k==='n'||t.k==='s')return()=>t.v;if(t.k==='f'){ctx.use(t.v);return r=>r[t.v]??null}
+   if(t.v==='('){const a=xor();if(!is(')'))throw new QErr('A closing bracket ) is missing.');p++;return a}
+   if(t.k==='i'){if(is('(')){p++;return fn(t.v,args())}if(/^(AND|OR|NOT|XOR)$/i.test(t.v))throw new QErr(`${t.v} needs a test on both sides.`);ctx.use(t.v);return r=>r[t.v]??null}
+   throw new QErr(`Expected a value or a field, but found ${sn(t)}.`)};
+  const fn=(f,l)=>{const n=(a,b)=>{if(l.length<a||l.length>b)throw new QErr(`${f}() needs ${a===b?a:`${a} to ${b}`} value${b===1?'':'s'}, but it has ${l.length}.`)},[a,b,c]=l;
+   if(EF[f]){n(1,1);return r=>{const v=a(r);return v==null?null:EF[f](v)}}
+   switch(f){
+   case'if':n(3,3);return r=>T(a(r))?b(r):c(r);
+   case'case':if(!l.length||l.length%2)throw new QErr('case() needs pairs of test and result.');return r=>{for(let i=0;i<l.length;i+=2)if(T(l[i](r)))return l[i+1](r);return null};
+   case'like':n(2,2);return r=>like(a(r),b(r));
+   case'match':n(2,2);return r=>{const v=a(r);return has(v)?rx(sh(b(r))).test(sh(v)):null};
+   case'in':return r=>l.slice(1).some(x=>cv('=',a,x)(r)===true);
+   case'cidrmatch':n(2,2);return r=>{const v=b(r);return has(v)?cidr(v,sh(a(r)))===true:null};
+   case'round':n(1,2);return r=>{const v=num(a(r));if(v===null)return null;const m=10**(b?b(r):0);return Math.round(v*m)/m};
+   case'tonumber':n(1,1);return r=>{const v=a(r);return v==null?null:num(v)};
+   case'tostring':n(1,2);return r=>{const v=a(r);if(v==null)return null;const o=b&&b(r);if(o==='commas')return Number(v).toLocaleString('en-US',{maximumFractionDigits:2});if(o==='duration'){const d=Math.floor(v/86400);return(d?d+'+':'')+p2(Math.floor(v%86400/3600))+':'+p2(Math.floor(v%3600/60))+':'+p2(Math.floor(v%60))}return sh(v)};
+   case'isnull':n(1,1);return r=>!has(a(r));case'isnotnull':n(1,1);return r=>has(a(r));
+   case'coalesce':return r=>{for(const x of l){const v=x(r);if(has(v))return v}return null};
+   case'strftime':n(2,2);return r=>strf(num(a(r)),b(r));
+   case'split':n(2,2);return r=>{const v=a(r);return v==null?null:sh(v).split(b(r))};
+   case'mvindex':n(2,3);return r=>{const v=a(r);if(v==null)return null;const m=Array.isArray(v)?v:[v],k=x=>x<0?x+m.length:x;const s=k(b(r));return c?m.slice(s,k(c(r))+1):m[s]??null};
+   case'mvjoin':n(2,2);return r=>{const v=a(r);return v==null?null:(Array.isArray(v)?v:[v]).map(sh).join(b(r))};
+   case'substr':n(2,3);return r=>{const v=a(r);if(v==null)return null;const s=b(r);return sh(v).substr(s>0?s-1:s,c?c(r):undefined)};
+   case'replace':n(3,3);return r=>{const v=a(r);if(v==null)return null;const q=rx(sh(b(r)));return sh(v).replace(new RegExp(q.source,q.flags+'g'),sh(c(r)).replace(/\$/g,'$$$$').replace(/\\(\d)/g,'$$$1'))};
+   case'now':return()=>ctx.now;case'null':return()=>null;case'true':return()=>true;case'false':return()=>false}
+   throw new QErr(`This app does not know the function ${f}().`+near(f,FN))};
+  return{xor,tk,end:()=>p>=tk.length,p:()=>p,is,take:()=>tk[p++],cur:()=>tk[p],sn}}
+ const AGG=['count','dc','distinct_count','sum','avg','mean','min','max','values','list','earliest','latest','first','last','range'];
+ /* split at commas or spaces outside brackets and quotes */
+ function words(s,commas){const o=[];let c='',d=0,q=null;for(let i=0;i<s.length;i++){const x=s[i];if(q){c+=x;if(x==='\\')c+=s[++i]??'';else if(x===q)q=null;continue}if(x==='"'){q=x;c+=x;continue}if(x==='(')d++;if(x===')')d--;if(!d&&(x===','||(!commas&&/\s/.test(x)))){if(c.trim())o.push(c.trim());c='';continue}c+=x}if(q)throw new QErr('A text has no closing quote.');if(d)throw new QErr('The brackets do not match.');if(c.trim())o.push(c.trim());return o}
+ const clean=s=>/^".*"$/.test(s)?unq(s.slice(1,-1)):/^'.*'$/.test(s)?s.slice(1,-1):s;
+ function aggs(l,ctx){const o=[];for(let i=0;i<l.length;i++){let w=l[i],as=null;if(l[i+1]&&/^as$/i.test(l[i+1])){if(!l[i+2])throw new QErr('A new name is missing after as.');as=clean(l[i+2]);i+=2}
+   const m=/^([A-Za-z_]+)(?:\(([\s\S]*)\))?$/.exec(w);if(!m)throw new QErr(`stats cannot read ${w}.`);let f=m[1],a=(m[2]||'').trim();if(f==='c')f='count';if(!AGG.includes(f))throw new QErr(`This app does not know ${f} in stats.`+near(f,AGG)+(m[2]===undefined?' If it is a field, put it after by.':''));if(f!=='count'&&!a)throw new QErr(`${f} needs a field, for example ${f}(user).`);
+   let g;const ev=/^eval\(([\s\S]*)\)$/.exec(a);if(ev){const x=exprs(ev[1],ctx),e=x.xor();if(!x.end())throw new QErr(`eval() cannot read ${x.sn(x.cur())}.`);if(!as)throw new QErr(`Give ${f}(eval(...)) a name: ${f}(eval(...)) as total`);g=r=>{const v=e(r);return v===true?1:v===false?null:v}}else if(a){if(/[=<>]/.test(a))throw new QErr(`To test a value inside ${f}(), write ${f}(eval(${a})) as total`);const n=clean(a);ctx.use(n);g=r=>r[n]}
+   const nm=as||(a?`${f}(${a})`:'count');
+   const V=R=>R.flatMap(r=>{const v=g(r);return Array.isArray(v)?v:[v]}).filter(has),N=R=>V(R).map(num).filter(x=>x!==null),mm=(R,s)=>{const v=V(R);if(!v.length)return null;const n=v.map(num);if(n.every(x=>x!==null))return s>0?n.reduce((a,b)=>a>b?a:b):n.reduce((a,b)=>a<b?a:b);return v.map(sh).sort()[s>0?v.length-1:0]},tm=(R,s)=>{let b=null;for(const r of R){if(!has(g(r)))continue;if(r._time===undefined)throw new QErr(`${f}() needs the field _time, which is not there at this step.`);if(!b||(s>0?r._time>b._time:r._time<b._time))b=r}return b?g(b):null};
+   const h={count:R=>g?V(R).length:R.length,dc:R=>new Set(V(R).map(sh)).size,sum:R=>{const n=N(R);return n.length?n.reduce((a,b)=>a+b,0):null},avg:R=>{const n=N(R);return n.length?n.reduce((a,b)=>a+b,0)/n.length:null},min:R=>mm(R,-1),max:R=>mm(R,1),values:R=>{const v=[...new Set(V(R).map(sh))].sort();return v.length>1?v:v[0]??null},list:R=>{const v=V(R).slice(0,100);return v.length>1?v:v[0]??null},earliest:R=>tm(R,-1),latest:R=>tm(R,1),first:R=>V(R)[0]??null,last:R=>V(R).slice(-1)[0]??null,range:R=>{const n=N(R);return n.length?Math.max(...n)-Math.min(...n):null}};h.distinct_count=h.dc;h.mean=h.avg;o.push({nm,f:h[f]})}
+  if(!o.length)throw new QErr('stats needs a function, for example stats count by user.');return o}
+ const cmpV=(a,b)=>{const x=has(a),y=has(b);if(!x||!y)return x-y;const m=num(a),n=num(b);if(m!==null&&n!==null)return m-n;if(m!==null)return -1;if(n!==null)return 1;a=sh(a);b=sh(b);return a<b?-1:a>b?1:0};
+ const group=(R,by)=>{const G=new Map();for(const r of R){if(by.some(b=>!has(r[b])))continue;let ks=[[]];for(const b of by){const v=Array.isArray(r[b])?r[b]:[r[b]];ks=ks.flatMap(k=>v.map(x=>[...k,x]))}for(const kv of ks){const k=kv.map(sh).join('\u0001');let g=G.get(k);if(!g)G.set(k,g={kv,rows:[]});g.rows.push(r)}}return[...G.values()].sort((a,b)=>{for(let i=0;i<by.length;i++){const c=cmpV(a.kv[i],b.kv[i]);if(c)return c}return 0})};
+ const byOf=l=>{const i=l.findIndex(x=>/^by$/i.test(x));if(i<0)return[l,[]];const b=l.slice(i+1).map(clean);if(!b.length)throw new QErr('A field name is missing after by.');return[l.slice(0,i),b]};
+ function run(src,all,now){const P=pipes(src.trim()),tips=[],last=arr=>arr[arr.length-1];let names=new Set(all.names),agg=false,checked=new Set();
+  const ctx={now:now/1e3,tips,ix:all.ix,st:all.st,agg:false,known:n=>names.has(n),use:n=>{if(names.has(n)||checked.has(n)||n.includes('*')||['earliest','latest'].includes(n))return;checked.add(n);const l=[...names].filter(x=>x[0]!=='_'||x==='_time'),c=l.find(x=>x.toLowerCase()===n.toLowerCase());tips.push(`No event has the field ${n} at this step.`+(c?` Field names are case-sensitive: use ${c}.`:near(n,l)))}};
+  if(!P[0]&&P.length===1)throw new QErr('Write a search first, for example index=windows EventCode=4625');
+  if(!P[0])throw new QErr('In this app, a search starts with index=..., not with |.');
+  let first=P[0].replace(/^search\s+/i,'');const fm=/^([A-Za-z]+)\b/.exec(first);
+  const s0=searchF(first,ctx,true);let rows=s0.hasIx?all.events.filter(s0.f):[],cols=null,order=all.order;
+  const ix=new Set();for(const r of rows)ix.add(r.index);if(rows.length){names=new Set(['_time','_raw','index','sourcetype',...[...ix].flatMap(x=>all.fields[x])])}
+  for(let k=1;k<P.length;k++){const q=P[k];if(!q)throw new QErr('There is a | with nothing after it.');const m=/^([A-Za-z_]+)\s*([\s\S]*)$/.exec(q);if(!m)throw new QErr(`Expected a command after |, but found ${q.slice(0,12)}.`);const c=m[1].toLowerCase(),a=m[2].trim();
+   const reset=(n)=>{names=new Set(n);cols=n;checked=new Set()};
+   switch(c){
+   case'search':rows=rows.filter(searchF(a,ctx,false).f);break;
+   case'where':{if(!a)throw new QErr('where needs a test, for example where count > 10.');const e=exprs(a,ctx),f=e.xor();if(!e.end())throw new QErr(`where did not expect ${e.sn(e.cur())}. Is AND or OR missing?`);rows=rows.filter(r=>f(r)===true);break}
+   case'eval':{for(const part of words(a,true)){const x=/^('[^']+'|"[^"]+"|[A-Za-z_][\w.]*)\s*=(?!=)\s*([\s\S]+)$/.exec(part);if(!x)throw new QErr('eval needs a name and a value: eval mb = bytes_out / 1000000');const n=clean(x[1]),e=exprs(x[2],ctx),f=e.xor();if(!e.end())throw new QErr(`eval did not expect ${e.sn(e.cur())}.`);rows=rows.map(r=>{const v=f(r),z={...r};if(v===true||v===false)throw new QErr('eval cannot keep a true or false result. Use if(test, "yes", "no").');if(v===null)delete z[n];else z[n]=v;return z});names.add(n);if(cols&&!cols.includes(n))cols=[...cols,n];else if(!cols&&!order.includes(n))order=[...order,n]}if(!a)throw new QErr('eval needs a name and a value.');break}
+   case'stats':{const[l,by]=byOf(words(a));const A=aggs(l,ctx);by.forEach(ctx.use);const G=by.length?group(rows,by):[{kv:[],rows}];rows=G.map(g=>{const z={};by.forEach((b,i)=>z[b]=g.kv[i]);A.forEach(x=>{const v=x.f(g.rows);if(v!=null)z[x.nm]=v});return z});reset([...by,...A.map(x=>x.nm)]);ctx.agg=true;break}
+   case'timechart':{let l=words(a),sp=null;l=l.filter(x=>{const y=/^span=(.+)$/.exec(x);if(y){sp=span(y[1]);return false}if(/^(limit|useother|usenull|bins|partial|cont)=/.test(x))return false;return true});if(!sp)throw new QErr('In this app, timechart needs a span: timechart span=1h count');const[w,by]=byOf(l);if(by.length>1)throw new QErr('timechart can have only one field after by.');const A=aggs(w,ctx);by.forEach(ctx.use);if(by.length&&A.length>1)throw new QErr('In this app, timechart with by can have only one function.');if(!rows.length){reset(['_time']);break}if(rows[0]._time===undefined)throw new QErr('timechart needs the field _time, which is not there at this step.');
+     const b=t=>Math.floor(t/sp)*sp,ts=rows.map(r=>b(r._time)),lo=Math.min(...ts),hi=Math.max(...ts);let sr=by.length?group(rows,by).sort((x,y)=>y.rows.length-x.rows.length):null,oth=null;if(sr&&sr.length>10){oth=sr.slice(10).flatMap(g=>g.rows);sr=sr.slice(0,10)}const ser=sr?[...sr.map(g=>[sh(g.kv[0]),g.rows,A[0]]).sort((x,y)=>x[0]<y[0]?-1:1),...(oth?[['OTHER',oth,A[0]]]:[])]:A.map(x=>[x.nm,rows,x]);const out=[];const mp=ser.map(([n,R,x])=>{const M=new Map();R.forEach(r=>{const t=b(r._time);M.has(t)?M.get(t).push(r):M.set(t,[r])});return[n,M,x]});for(let t=lo;t<=hi;t+=sp){const z={_time:t};for(const[n,M,x]of mp){const v=x.f(M.get(t)||[]);if(v!=null)z[n]=v}out.push(z)}rows=out;reset(['_time',...ser.map(x=>x[0])]);ctx.agg=true;break}
+   case'top':case'rare':{let n=10,pc=true;let l=words(a).filter(x=>{let y;if(y=/^limit=(\d+)$/.exec(x)){n=+y[1];return false}if(y=/^showperc=(.*)$/.exec(x)){pc=/^(t|true|1)$/i.test(y[1]);return false}return true});if(/^\d+$/.test(l[0])){n=+l[0];l=l.slice(1)}const[f,by]=byOf(l);if(!f.length)throw new QErr(`${c} needs a field: ${c} limit=5 user`);const F=f.map(clean);[...F,...by].forEach(ctx.use);const out=[];for(const g of by.length?group(rows,by):[{kv:[],rows}]){const h=group(g.rows,F);const tot=h.reduce((s,x)=>s+x.rows.length,0);h.sort((x,y)=>(c==='top'?-1:1)*(x.rows.length-y.rows.length));(n?h.slice(0,n):h).forEach(x=>{const z={};by.forEach((b,i)=>z[b]=g.kv[i]);F.forEach((b,i)=>z[b]=x.kv[i]);z.count=x.rows.length;if(pc)z.percent=Math.round(1e8*x.rows.length/tot)/1e6;out.push(z)})}rows=out;reset([...by,...F,'count',...(pc?['percent']:[])]);ctx.agg=true;break}
+   case'sort':{let l=words(a.replace(/([-+])\s+/g,'$1')),n=10000,rev=false;if(/^(limit=)?\d+$/.test(l[0]||'')){n=+l[0].replace('limit=','');l=l.slice(1)}if(/^(d|desc)$/i.test(last(l)||'')&&l.length>1){rev=true;l.pop()}if(!l.length)throw new QErr('sort needs a field: sort - count');let ds=1;const K=l.map((x,i)=>{const y=/^([-+])?(?:(num|str|auto|ip)\()?(.+?)\)?$/.exec(x);const f=clean(y[3]);if(/^by$/i.test(f))throw new QErr('SPL writes sort without by: sort - count');ctx.use(f);return[f,y[1]==='-'?-1:1]});rows=rows.slice().sort((x,y)=>{for(const[f,d]of K){const hx=has(x[f]),hy=has(y[f]);if(!hx||!hy){if(hx!==hy)return hx?-1:1;continue}const e=cmpV(x[f],y[f]);if(e)return e*d*(rev?-1:1)}return 0});if(n)rows=rows.slice(0,n);break}
+   case'table':case'fields':{let l=words(a),neg=false;if(!l.length)throw new QErr(`${c} needs one or more field names.`);if(c==='fields'&&/^[-+]/.test(l[0])){neg=l[0][0]==='-';l[0]=l[0].slice(1);if(!l[0])l.shift()}l=l.map(clean);l.forEach(ctx.use);const cur=cols||order.filter(n=>names.has(n)),hit=l.flatMap(x=>x.includes('*')?cur.filter(n=>wild(x).test(n)):[x]);
+     if(neg){names=new Set([...names].filter(n=>!hit.includes(n)));cols=cur.filter(n=>!hit.includes(n))}else{cols=[...new Set(c==='fields'&&!ctx.agg&&names.has('_time')?['_time',...hit]:hit)];names=new Set([...cols])}rows=rows.map(r=>{const z={};if(r._id!==undefined)z._id=r._id;if(c==='fields'&&r._raw&&!neg)z._raw=r._raw;if(neg&&r._raw)z._raw=r._raw;for(const n of cols)if(r[n]!==undefined)z[n]=r[n];return z});break}
+   case'rename':{const l=words(a);const M={};for(let i=0;i<l.length;i+=3){if(!l[i+2]||!/^as$/i.test(l[i+1]))throw new QErr('Write rename old as new.');const o=clean(l[i]);ctx.use(o);M[o]=clean(l[i+2])}cols=(cols||order.filter(n=>names.has(n))).map(n=>M[n]||n);names=new Set([...names].map(n=>M[n]||n));rows=rows.map(r=>{const z={};for(const n in r)z[M[n]||n]=r[n];return z});break}
+   case'dedup':{let l=words(a),n=1;if(/^\d+$/.test(l[0]||'')){n=+l[0];l=l.slice(1)}l=l.filter(x=>!/^(keepempty|consecutive|keepevents)=/.test(x)).map(clean);const si=l.findIndex(x=>x==='sortby');if(si>=0)throw new QErr('This app does not support sortby. Use sort before dedup.');if(!l.length)throw new QErr('dedup needs a field: dedup user');l.forEach(ctx.use);const M=new Map();rows=rows.filter(r=>{if(l.some(f=>!has(r[f])))return false;const k=l.map(f=>sh(r[f])).join('\u0001'),x=(M.get(k)||0)+1;M.set(k,x);return x<=n});break}
+   case'head':case'tail':{const x=a.replace('limit=','');if(x&&!/^\d+$/.test(x))throw new QErr(`${c} needs a number: ${c} 5`);const n=x?+x:10;rows=c==='head'?rows.slice(0,n):n?rows.slice(-n).reverse():[];break}
+   case'bin':case'bucket':{let sp=null,as=null;const l=words(a);let f=null;for(let i=0;i<l.length;i++){const y=/^span=(.+)$/.exec(l[i]);if(y)sp=y[1];else if(/^as$/i.test(l[i]))as=clean(l[++i]||'');else if(/^bins=/.test(l[i]))throw new QErr('In this app, bin needs span=, not bins=.');else f=clean(l[i])}if(!f||!sp)throw new QErr('Write bin _time span=1h');ctx.use(f);const n=f==='_time'?span(sp):+sp;if(!(n>0))throw new QErr(`span=${sp} is not a number.`);as=as||f;rows=rows.map(r=>{const v=num(r[f]);return v===null?r:{...r,[as]:f==='_time'?Math.floor(v/n)*n:Math.floor(v/n)*n+'-'+(Math.floor(v/n)*n+n)}});names.add(as);if(cols&&!cols.includes(as))cols=[...cols,as];break}
+   case'rex':{let f='_raw';const y=/^((?:field=(?:"[^"]+"|\S+)\s+|max_match=\d+\s+)*)"((?:[^"\\]|\\[\s\S])*)"$/.exec(a);if(!y)throw new QErr(/mode=sed/.test(a)?'This app does not support mode=sed.':'Write rex field=user "(?<name>pattern)"');const z=/field=("[^"]+"|\S+)/.exec(y[1]);if(z)f=clean(z[1]);ctx.use(f);const pat=y[2].replace(/\\"/g,'"'),R=rx(pat),ns=[...pat.matchAll(/\(\?P?<([A-Za-z_]\w*)>/g)].map(x=>x[1]);if(!ns.length)throw new QErr('rex needs a name for the new field: (?<domain>[^@]+)');rows=rows.map(r=>{const m=has(r[f])&&R.exec(sh(r[f]));if(!m)return r;const q={...r};ns.forEach(n=>{if(m.groups[n]!==undefined)q[n]=m.groups[n]});return q});ns.forEach(n=>{names.add(n);if(cols&&!cols.includes(n))cols=[...cols,n];else if(!cols&&!order.includes(n))order=[...order,n]});break}
+   case'convert':{const l=words(a);if(!l.length)throw new QErr('Write convert ctime(first_seen)');for(let i=0;i<l.length;i++){const y=/^ctime\((.+)\)$/.exec(l[i]);if(!y)throw new QErr('In this app, convert knows only ctime(field).');const f=clean(y[1]);ctx.use(f);let as=f;if(/^as$/i.test(l[i+1]||'')){as=clean(l[i+2]||'');i+=2}rows=rows.map(r=>has(r[f])?{...r,[as]:strf(num(r[f]),'%m/%d/%Y %H:%M:%S')}:r);names.add(as);if(cols&&!cols.includes(as))cols=[...cols,as]}break}
+   default:if(NOOP.includes(c))throw new QErr(`${c} is real SPL, but this app does not support it. You do not need it for these tasks.`);throw new QErr(`SPL has no command ${m[1]}.`+(near(c,CMDS)||(['summarize','project','extend','distinct','order','take'].includes(c)?' That is a KQL command.':'')))}}
+  if(!cols)cols=order.filter(n=>names.has(n)&&rows.some(r=>has(r[n])));
+  return{cols,types:{},rows,tips:[...new Set(tips)]}}
+ /* events from the shared logs */
+ function load(LOGS,L){const events=[],fields={},names=new Set(['_time','_raw','index','sourcetype']),order=['_time'];for(const[k,,ix,st,,c]of LOGS){if(!L[k])continue;fields[ix]=c.map(x=>x[3]);c.forEach(x=>{names.add(x[3]);if(!order.includes(x[3]))order.push(x[3])});for(const r of L[k]){const e={_id:r._id,index:ix,sourcetype:st};const w=[new Date(r.t).toISOString().slice(0,19)+'Z'];for(const x of c){if(x[0]==='t'){e._time=r.t/1e3;continue}const v=r[x[0]];if(v==null)continue;e[x[3]]=v;w.push(`${x[3]}=${typeof v==='string'&&/[\s"]/.test(v)?'"'+v.replace(/"/g,'\\"')+'"':v}`)}e._raw=w.join(' ');events.push(e)}}
+  events.sort((a,b)=>b._time-a._time||b._id-a._id);return{events,fields,names:[...names],order:[...order,'index','sourcetype'],ix:Object.keys(fields),st:LOGS.filter(l=>L[l[0]]).map(l=>l[3])}}
+ return{run,load,sh,CMDS,strf}})();
+
+/* c: 'rows' = the same log events, 'table' = the same values (column names are free). n: number of columns that count. o: order counts. */
+const LEVELS=['First searches','Count and sort','Time and text','Find the attack','Investigate the file server'];
+const TASKS=[{"id":1,"lv":0,"log":"windows","t":"Failed logons","a":"Show all failed logons in the Windows security log. A failed logon has event ID 4625.","c":"rows","h":"Name the log first. Then filter on the event ID.","hs":"The pattern is: index=NAME Field=value","hk":"The pattern is: Table | where Column == value","s":"index=windows EventCode=4625","k":"SecurityEvent\n| where EventID == 4625","w":"Event 4625 is a failed logon. Event 4624 is a successful logon. You will use these two numbers in most Windows cases.","x":["SPL uses one = sign here.","KQL uses two: ==. EventID is a number, so it has no quotes."]},{"id":3,"lv":0,"log":"firewall","t":"How many blocked connections?","a":"Count the connections that the firewall blocked. The result is one number.","c":"table","n":1,"h":"Filter on the action first. Then count the rows.","hs":"Put | stats count after the search.","hk":"Put | count at the end.","s":"index=firewall action=blocked\n| stats count","k":"CommonSecurityLog\n| where DeviceAction == \"blocked\"\n| count","w":"Filter first and count last. This order is easy to read, and it is also faster in a real system.","x":["stats removes the log events. After it, only the count is left.","| count gives one row. Inside summarize, you write count() with brackets."]},{"id":7,"lv":1,"log":"windows","t":"Failed logons for each account","a":"Count the failed logons for each account. Put the largest number first.","c":"table","n":2,"o":1,"h":"Filter on 4625. Count by account. Then sort from high to low.","hs":"stats count by FIELD, then sort - count","hk":"summarize count() by COLUMN, then order by count_ desc","s":"index=windows EventCode=4625\n| stats count by user\n| sort - count","k":"SecurityEvent\n| where EventID == 4625\n| summarize count() by TargetUserName\n| order by count_ desc","w":"svc_report is first, but it is not an attack. It fails each 15 minutes, day and night, from one server. That is an old password in a scheduled job. The first row is not always the problem.","x":["The minus sign means high to low.","KQL gives the count the name count_. To choose a name, write Fails = count()."]},{"id":9,"lv":1,"log":"cloud","t":"Different users for each address","a":"Look at the failed cloud sign-ins. For each source address, count the different users.","c":"table","n":2,"h":"This is a count of different values, not a count of rows.","hs":"Use dc(user). It means \"distinct count\".","hk":"Use dcount(UserPrincipalName).","s":"index=cloud result_code!=0\n| stats dc(user) as users by src_ip","k":"SigninLogs\n| where ResultType != \"0\"\n| summarize Users = dcount(UserPrincipalName) by IPAddress","w":"Most addresses have one user. One address tried all 24 users. This pattern has the name password spray: a few passwords against many accounts.","x":["dc() is exact.","In a real system, dcount() is an estimate when there are very many values. With small numbers it is exact."]},{"id":16,"lv":2,"log":"endpoint","t":"Hidden PowerShell commands","a":"Attackers often encode a PowerShell command to hide it. Show the program starts where the command line contains the text -enc.","c":"rows","h":"You look for a part of the text, not for the full text. The option can also be longer, for example -EncodedCommand.","hs":"Use * before and after the text: process=\"*-enc*\"","hk":"Use contains, not has. has finds only full words.","s":"index=endpoint process=\"*-enc*\"","k":"DeviceProcessEvents\n| where ProcessCommandLine contains \"-enc\"","w":"There are two: one on FS-01 and one on WS-112. Look at the parent program too. On WS-112, Word started PowerShell. That is a strong sign of a bad document.","x":["* works in the search command. In where, like() is case-sensitive: use like(lower(process), \"%-enc%\").","has \"enc\" finds only the word enc, so it misses EncodedCommand. contains finds both, but it is slower in a real system."]},{"id":19,"lv":3,"log":"cloud","t":"Password spray","a":"Find each source address that failed to sign in to 10 or more different cloud users. Show the address and the number of users.","c":"table","n":2,"h":"You counted different users for each address in task 4. Add a limit after the count.","hs":"After stats, use where users>=10","hk":"After summarize, use where Users >= 10","s":"index=cloud result_code!=0\n| stats dc(user) as users by src_ip\n| where users>=10","k":"SigninLogs\n| where ResultType != \"0\"\n| summarize Users = dcount(UserPrincipalName) by IPAddress\n| where Users >= 10","w":"198.51.100.23 tried 24 users. A spray uses few tries for each user, so the accounts do not lock. A rule that counts failures for each user can miss it.","x":["Choose the limit with care. An office with one shared address can also have many users.","Choose the limit with care. An office with one shared address can also have many users."]}];
+/* ---- check a result ---- */
+const CHECK=(()=>{
+ const norm=v=>{if(v==null)return'';if(v instanceof Date)return'@'+Math.floor(+v/1e3);if(Array.isArray(v))return v.map(String).sort().join('|');if(typeof v==='object'&&'ms'in v)return'ts'+v.ms;const s=String(v).trim();let m=/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?/.exec(s);if(m)return'@'+Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))/1e3;if(m=/^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d):(\d\d)$/.exec(s))return'@'+Date.UTC(+m[3],m[1]-1,+m[2],+m[4],+m[5],+m[6])/1e3;if(s!==''&&!isNaN(s)){const n=+s;return n>1.7e9&&n<1.9e9&&Number.isInteger(n)?'@'+n:'#'+Math.round(n*100)/100}return s.toLowerCase()};
+ const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+ function check(task,sol,res){
+  if(!res.rows.length)return{ok:false,m:'Your search works, but it found nothing. Check the names, the values and the quotes.'};
+  if(task.c==='rows'){const A=new Set(sol.rows.map(r=>r._id));if(res.rows.some(r=>r._id===undefined))return{ok:false,m:'This task needs the log events, not a count or a summary.'};const B=new Set(res.rows.map(r=>r._id));let miss=0,ex=0;A.forEach(x=>B.has(x)||miss++);B.forEach(x=>A.has(x)||ex++);
+   if(!miss&&!ex)return{ok:true};if(!miss)return{ok:false,m:`All correct events are here, but there ${ex===1?'is':'are'} also ${pl(ex,'event')} that the task does not ask for. A test is missing or too wide.`};if(!ex)return{ok:false,m:`${pl(miss,'event')} ${miss===1?'is':'are'} missing. A test is too strict.`};return{ok:false,m:`${pl(miss,'event')} ${miss===1?'is':'are'} missing, and ${ex} ${ex===1?'does':'do'} not belong in the result.`}}
+  const sc=(task.c1||sol.cols).slice(0,task.n),want=sol.rows.map(r=>sc.map(c=>norm(r[c])));let rows=res.rows;
+  if(task.id===15)rows=rows.filter(r=>!res.cols.some(c=>r[c]===0));
+  if(res.cols.length<sc.length)return{ok:false,m:`The task needs ${pl(sc.length,'column')}. Your result has ${res.cols.length}.`};
+  if(rows.length!==want.length)return{ok:false,m:`Your result has ${pl(rows.length,'row')}. The correct result has ${want.length}.`};
+  const have=rows.map(r=>res.cols.map(c=>norm(r[c]))),ms=a=>a.slice().sort().join('\u0002'),col=(M,i)=>M.map(r=>r[i]);
+  const cand=sc.map((_,i)=>{const w=ms(col(want,i));return res.cols.map((_,j)=>j).filter(j=>ms(col(have,j))===w)});
+  const bad=cand.findIndex(c=>!c.length);if(bad>=0)return{ok:false,m:`The number of rows is correct, but the values for "${NAMES(task,bad)}" are not.`};
+  const sets=o=>want.map(r=>r.join('\u0001'));const W=sets();let ok=false,ord=false;const go=(i,pick)=>{if(ord)return;if(i===sc.length){const H=have.map(r=>pick.map(j=>r[j]).join('\u0001'));if(ms(H)===ms(W)){ok=true;if(!task.o)ord=true;else{const key=task.id===7||task.id===11?1:0;ord=H.every((_,q)=>have[q][pick[key]]===want[q][key])}}return}for(const j of cand[i])if(!pick.includes(j))go(i+1,[...pick,j])};go(0,[]);
+  if(!ok)return{ok:false,m:'The values are correct, but they are not in the correct rows.'};if(!ord)return{ok:false,m:'The values are correct, but the order of the rows is not.'};return{ok:true}}
+ const LAB={3:['count'],5:['recipient','action'],7:['account','count'],8:['client address','requests'],9:['address','users'],10:['address','failed','successful'],11:['source address','bytes'],12:['program'],13:['count'],15:['hour','count'],17:['domain','count'],19:['address','users'],21:['account','address'],23:['address','ports'],24:['client','domain','count'],25:['user','hour'],26:['path','bytes'],27:['client','first time'],28:['destination','hours'],29:['hour','bytes'],30:['time','program','command line']};
+ const NAMES=(t,i)=>(LAB[t.id]||[])[i]||'column '+(i+1);
+ return check})();
+
+const REF=[['SPL',[
+['Commands','search, where, eval, stats, top, rare, timechart, bin, sort, head, tail, dedup, table, fields, rename, rex, convert ctime()'],
+['Search words','index=, sourcetype=, field=value, !=, <, >, <=, >=, *, IN (...), AND, OR, NOT, earliest=, latest=, address ranges such as 10.0.0.0/8'],
+['stats functions','count, dc, sum, avg, min, max, values, list, earliest, latest, first, last, range, count(eval(...))'],
+['eval and where','if, case, like, match, cidrmatch, in, isnull, isnotnull, coalesce, lower, upper, len, trim, substr, replace, split, mvindex, mvcount, mvjoin, round, floor, ceiling, abs, tonumber, tostring, strftime, now'],
+['Not in this app','join, transaction, lookup, subsearches in [ ], eventstats, streamstats, chart, tstats, spath, data models']]],
+['KQL',[
+['Commands','where, project, project-away, project-rename, extend, summarize, order by, sort by, top, take, limit, distinct, count, let'],
+['Tests','==, !=, =~, !~, <, >, <=, >=, has, contains, startswith, endswith, in, in~, has_any, has_all, between, matches regex, and, or, not(). Most also work with ! and some with _cs'],
+['summarize functions','count, countif, dcount, dcountif, sum, sumif, avg, avgif, min, max, make_set, make_list, arg_max, arg_min, take_any'],
+['Other functions','ago, now, bin, datetime, startofday, startofhour, hourofday, format_datetime, datetime_diff, iff, case, strcat, split, extract, substring, replace_string, indexof, tolower, toupper, strlen, tostring, toint, tolong, todouble, todatetime, round, abs, coalesce, isempty, isnotempty, isnull, isnotnull, array_length, ipv4_is_in_range, ipv4_is_private'],
+['Not in this app','join, union, parse, mv-expand, make-series, render, search, externaldata, functions that you save']]]];
+const MEAN={t:'Time of the event',host:'Computer',id:'Event ID',act:'What happened',user:'Account',ip:'Source address',lt:'Logon type (2 screen, 3 network, 10 Remote Desktop)',by:'Account that did the action',loc:'Country',app:'App',code:'Result code (0 is success)',res:'Result text',proc:'Program',cmd:'Full command line',par:'Program that started it',dst:'Destination address',port:'Destination port',out:'Bytes sent',in:'Bytes received',name:'Name in the lookup',type:'Record type',ans:'Answer',m:'Method',path:'Path',q:'Query text',st:'Status code',b:'Bytes sent to the client',ua:'Client program',from:'Sender',to:'Recipient',sub:'Subject','firewall.act':'Allowed or blocked','email.act':'Delivered, junked or blocked'};
+const DIFF=['A real SPL search first shows the raw log text. This app shows the fields in a table.','If you do not name an index, a real system searches your default indexes. This app returns no events.','Some Microsoft Defender tables use the time column Timestamp in the Defender portal and TimeGenerated in Microsoft Sentinel. This app uses TimeGenerated.','Times in this app are in UTC. A real system can show your local time.','Real field names depend on the product and on the add-ons that the company uses.'];
+
+const $=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p){if(a==='on')e.addEventListener('click',p[a]);else if(a==='c')e.className=p[a];else if(p[a]!==undefined&&p[a]!==false)e.setAttribute(a,p[a]===true?'':p[a])}for(const c of k.flat(3))if(c!=null&&c!==false)e.append(c);return e};
+const KEY=FREE?'logsearchfree':'logsearchkit';let S;
+const blank=()=>({d:{},q:{},v:{},lang:'s'});
+// On local files Chrome sometimes reads localStorage as empty after a reload. So: keep a tab copy too,
+// never write at load, read again later, and merge before the first save.
+const STORES=['sessionStorage','localStorage'],rd=()=>STORES.map(n=>{try{return JSON.parse(window[n].getItem(KEY))}catch(e){return null}}).filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+let canSave=false,late=false;try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t');canSave=true}catch(e){}
+{const r=rd();S=Object.assign(blank(),r);late=!r}
+function join(){if(!late)return false;const r=rd();if(!r)return false;late=false;const m=Object.assign(blank(),r);for(const k of['d','q','v'])Object.assign(m[k],S[k]);Object.assign(S,m);return true}
+const save=()=>{join();late=false;S.at=Date.now();for(const n of STORES)try{window[n].setItem(KEY,JSON.stringify(S))}catch(e){if(n==='localStorage')canSave=false}};
+const M=document.getElementById('m');function show(...k){M.replaceChildren(...k.flat(3).filter(Boolean));scrollTo(0,0);M.focus({preventScroll:true})}
+const B=(t,f,pri,x={})=>$('button',{c:'btn'+(pri?' pri':''),type:'button',on:f,...x},t);
+const LN={s:'SPL',k:'KQL'};
+const RAW=makeLogs(),KT={};for(const[k,t,,,,c]of LOGS)KT[t]={S:Object.fromEntries(c.map(x=>[x[1],x[2]])),rows:RAW[k].map(r=>{const q={_id:r._id};for(const x of c){const v=r[x[0]];q[x[1]]=x[2]==='datetime'?new Date(v):x[2]==='string'?(v??''):v}return q})};
+const SE=SPL.load(LOGS,RAW);
+const runQ=(l,q)=>l==='s'?SPL.run(q,SE,NOW):KQL.run(q,KT,NOW);
+const two=n=>String(n).padStart(2,'0'),dt=v=>{const s=new Date(v).toISOString().replace('T',' ');return s.endsWith('.000Z')?s.slice(0,19):s.slice(0,23)};
+const cell=(l,c,v)=>v==null?'':v instanceof Date?dt(v):l==='s'&&c==='_time'&&typeof v==='number'?dt(v*1e3):l==='k'?(typeof v==='number'?String(Math.round(v*1e6)/1e6):KQL.str(v)):SPL.sh(v);
+function table(l,r){const n=Math.min(r.rows.length,200);return[$('p',{c:'sm mut',style:'margin:16px 0 8px'},r.rows.length===1?'1 row':`${r.rows.length.toLocaleString('en-US')} rows`+(n<r.rows.length?`. The table shows the first ${n}.`:'')),
+ r.rows.length?$('div',{c:'res',tabindex:0,role:'region','aria-label':'Search results'},$('table',{},$('thead',{},$('tr',{},r.cols.map(c=>$('th',{scope:'col'},c)))),$('tbody',{},r.rows.slice(0,n).map(x=>$('tr',{},r.cols.map(c=>{const t=cell(l,c,x[c]);return $('td',{c:t.length>60?'w':undefined},t)})))))):null]}
+const P={};const TABS=[['home','Tasks'],['free','Free search'],['ref','Reference']];
+function go(v,...a){document.getElementById('nav').replaceChildren(...TABS.map(([k,t])=>$('button',{type:'button',on:()=>go(k),'aria-current':k===v?'page':undefined},t)));P[v](...a)}
+const nSolved=l=>TASKS.filter(t=>S.d[t.id+l]).length;
+const meter=(p,l)=>{const i=$('i');i.style.width=p+'%';return $('div',{c:'meter',role:'img','aria-label':l},i)};
+/* ---------- tasks ---------- */
+P.home=()=>{const a=nSolved('s'),b=nSolved('k'),N=TASKS.length,l=S.lang,nx=TASKS.find(t=>!S.d[t.id+l]);
+ show($('h1',{'data-home':true},a+b?'Your tasks':'Learn to search security logs'),
+ $('p',{c:'mut'},'You are a new analyst at Brightwater Supply, an invented company. Write a search, run it, and see the result. You can do each task in SPL, in KQL, or in both.'),
+ $('div',{c:'pg'},['s','k'].flatMap((q,i)=>[$('b',{},LN[q]),meter(100*[a,b][i]/N,`${[a,b][i]} of ${N} solved`),$('span',{},`${[a,b][i]} of ${N}`)])),
+ $('div',{c:'row'},nx?B(`${a+b?'Continue':'Start'} with task ${TASKS.indexOf(nx)+1}`,()=>go('task',nx.id),1):null,seg(()=>go('home'))),
+ LEVELS.map((n,i)=>{const T=TASKS.filter(t=>t.lv===i);return T.length?[$('h2',{},n),$('div',{c:'list'},T.map(t=>$('button',{c:'item',type:'button',on:()=>go('task',t.id)},$('span',{c:'no'},TASKS.indexOf(t)+1),$('b',{},t.t),['s','k'].map(q=>$('span',{c:'tag'+(S.d[t.id+q]?' d':''),'aria-label':LN[q]+(S.d[t.id+q]?' solved':' not solved')},LN[q]+(S.d[t.id+q]?' ✓':''))))))]:null}),
+ canSave?null:$('p',{style:'color:var(--a)'},'This browser does not save your progress. Open the file in Chrome, Edge or Firefox.'),
+ FREE?[$('h2',{},'Want all 30 tasks?'),$('p',{},'The full pack has 30 tasks in five levels, all seven logs, a cheat sheet and a solutions book. At the end you build the timeline of the attack.'),$('p',{},$('a',{href:'./#kit-log-search'},'See the full kit'))]:[backup(),a+b?reset():null])};
+function seg(f){return $('div',{c:'seg',role:'group','aria-label':'Search language'},['s','k'].map(q=>$('button',{type:'button','aria-pressed':String(S.lang===q),on:()=>{S.lang=q;save();f()}},LN[q])))}
+function backup(){const note=$('p',{c:'sm',role:'status'}),f=$('input',{type:'file',accept:'.json',hidden:true});
+ f.addEventListener('change',async()=>{try{const r=JSON.parse(await f.files[0].text());if(r.kit!==KEY||!r.S||typeof r.S.d!=='object')throw 0;S=Object.assign(blank(),r.S);late=false;save();go('home')}catch(e){note.textContent='This file is not a progress file from this app.'}f.value=''});
+ return $('div',{},$('h2',{},'Keep a copy'),$('p',{c:'mut'},'The browser saves your progress. Save a copy to move to a different computer.'),$('div',{c:'row'},B('Save a copy',()=>{$('a',{href:URL.createObjectURL(new Blob([JSON.stringify({kit:KEY,S})],{type:'application/json'})),download:'log-search-progress.json'}).click();note.textContent='The copy is in your downloads folder.'}),B('Load a copy',()=>f.click()),f),note)}
+function reset(){const d=$('div',{style:'margin-top:26px'});const a=()=>d.replaceChildren(B('Reset my progress',()=>d.replaceChildren($('p',{},'This deletes all results in this browser. You cannot undo it.'),$('div',{c:'row'},B('Delete results',()=>{late=false;S=blank();save();go('home')}),B('Keep them',a,1)))));a();return d}
+/* ---------- editor ---------- */
+function editor(o){const l=S.lang,ta=$('textarea',{id:'q',spellcheck:'false',autocapitalize:'off',autocomplete:'off','aria-label':`Your ${LN[l]} search`,placeholder:l==='s'?'index=...':'TableName\n| where ...'}),out=$('div'),msg=$('div',{role:'status'});ta.value=o.value||'';
+ const size=()=>{ta.style.height='auto';ta.style.height=Math.max(126,ta.scrollHeight+4)+'px'};ta.addEventListener('input',size);
+ const run=()=>{let r;try{r=runQ(l,ta.value)}catch(e){out.replaceChildren();msg.replaceChildren($('div',{c:'msg bad'},$('p',{},$('b',{c:'hd'},'The search has an error. '),e instanceof QErr?e.message:'This app cannot run it. Try a simpler search.')));return}
+  out.replaceChildren(...table(l,r).filter(Boolean));const tips=r.tips.length?$('div',{c:'msg'},r.tips.map(t=>$('p',{},$('b',{},'Tip: '),t))):null;msg.replaceChildren(...[o.after?o.after(r,ta.value):null,tips].flat().filter(Boolean))};
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}});
+ const ins=t=>{const a=ta.selectionStart,b=ta.selectionEnd,pre=ta.value.slice(0,a),sp=pre&&!/[\s(,"]$/.test(pre)?' ':'';ta.setRangeText(sp+t,a,b,'end');size();ta.focus()};requestAnimationFrame(size);
+ return{ta,out,msg,run,ins,set:v=>{ta.value=v;size()}}}
+function fields(log,ins,all){const l=S.lang,box=$('div');const sel=$('select',{'aria-label':'Choose a log'},LOGS.map(x=>$('option',{value:x[0]},l==='s'?'index='+x[2]:x[1])));sel.value=log;
+ const draw=()=>{const L=LOGS.find(x=>x[0]===sel.value);box.replaceChildren($('p',{c:'mut',style:'margin-bottom:4px'},L[4]),$('div',{c:'fl'},L[5].map(c=>{const n=l==='s'?c[3]:c[1],s=RAW[L[0]].find(r=>r[c[0]]!=null);const ex=s?cell(l,n,c[2]==='datetime'?new Date(s[c[0]]):s[c[0]]):'';return $('button',{type:'button',on:()=>ins(n),title:'Put '+n+' in the search'},$('b',{},n),$('span',{},(l==='k'?c[2]+', ':'')+'e.g. '+ex))})))};
+ sel.addEventListener('change',draw);draw();return $('aside',{c:'side'},$('h2',{},l==='s'?'Indexes and fields':'Tables and columns'),sel,box,$('p',{c:'mut',style:'margin:12px 0 0'},'Time now in this lab: January 14, 2027, 18:00 UTC.'))}
+P.task=id=>{const t=TASKS.find(x=>x.id===id),l=S.lang,i=TASKS.indexOf(t),key=id+l,sol=runQ(l,t[l]);let hint=0;const help=$('div');
+ const nxt=TASKS[i+1],other=l==='s'?'k':'s';
+ const E=editor({value:S.q[key],after:(r,q)=>{S.q[key]=q;const c=CHECK(t,sol,r);if(c.ok&&!S.d[key])S.d[key]=S.v[key]?2:1;save();if(!c.ok)return $('div',{c:'msg bad'},$('p',{},$('b',{c:'hd'},'Not yet. '),c.m));
+  return $('div',{c:'msg good'},$('p',{},$('b',{c:'hd'},'Correct. '),t.w),$('p',{},$('b',{},LN[l]+' note: '),t.x[+(l==='k')]),$('details',{style:'margin-top:10px'},$('summary',{},'Compare with our search'),$('pre',{},t[l])),$('div',{c:'row',style:'margin-top:14px'},nxt?B('Next task',()=>go('task',nxt.id),1):B('Back to the tasks',()=>go('home'),1),S.d[id+other]?null:B(`Do this task in ${LN[other]}`,()=>{S.lang=other;save();go('task',id)})))}});
+ const hb=B('Show a hint',()=>{hint++;draw()}),sb=B('Show the solution',()=>{hint=3;if(!S.d[key]){S.v[key]=1;save()}draw()});
+ const draw=()=>{help.replaceChildren(...[hint>0?$('div',{c:'msg'},$('p',{},$('b',{},'Hint 1: '),t.h),hint>1?$('p',{},$('b',{},'Hint 2: '),t['h'+l]):null):null,hint>2?$('div',{c:'msg'},$('p',{},$('b',{},'One correct solution:')),$('pre',{tabindex:0},t[l]),B('Put it in the editor',()=>{E.set(t[l]);E.ta.focus()})):null].filter(Boolean));hb.disabled=hint>=2;hb.hidden=hint>=2;if(hint===1)hb.textContent='Show a second hint';sb.hidden=hint>2};
+ show($('div',{c:'top'},$('span',{c:'mut'},`Task ${i+1} of ${TASKS.length}. ${LEVELS[t.lv]}`),S.d[key]?$('span',{c:'tag d'},'Solved ✓'):null,seg(()=>go('task',id))),$('h1',{},t.t),$('p',{c:'ask'},t.a),
+ $('div',{c:'work'},$('div',{},E.ta,$('div',{c:'row',style:'margin-top:12px'},B('Run the search',E.run,1),hb,sb,$('span',{c:'mut sm'},'Ctrl + Enter also runs it')),help,E.msg,E.out),fields(t.log,E.ins)),
+ $('div',{c:'row',style:'margin-top:34px'},i?B('Back',()=>go('task',TASKS[i-1].id)):null,nxt?B('Next',()=>go('task',nxt.id)):null,B('All tasks',()=>go('home'))))};
+P.free=()=>{const l=S.lang,EX=l==='s'?['index=windows\n| top limit=5 user','index=cloud\n| timechart span=6h count by country','index=endpoint parent_process_name=powershell.exe\n| table _time host user process']:['SecurityEvent\n| summarize count() by TargetUserName\n| top 5 by count_','SigninLogs\n| summarize count() by bin(TimeGenerated, 6h), Location\n| order by TimeGenerated asc','DeviceProcessEvents\n| where InitiatingProcessFileName == "powershell.exe"\n| project TimeGenerated, DeviceName, AccountName, ProcessCommandLine'];
+ const E=editor({value:S.q['f'+l]||'',after:(r,q)=>{S.q['f'+l]=q;save()}});
+ show($('div',{c:'top'},$('span',{c:'mut'},'No task and no check. Ask your own questions.'),seg(()=>go('free'))),$('h1',{},'Free search'),$('div',{c:'work'},$('div',{},E.ta,$('div',{c:'row',style:'margin-top:12px'},B('Run the search',E.run,1),$('span',{c:'mut sm'},'Ctrl + Enter also runs it')),$('div',{c:'row',style:'margin-top:12px'},EX.map((x,i)=>B('Example '+(i+1),()=>{E.set(x);E.run()}))),E.msg,E.out),fields('windows',E.ins)))};
+P.ref=()=>{const tb=(h,r)=>$('div',{c:'ov'},$('table',{c:'ref'},$('thead',{},$('tr',{},h.map(x=>$('th',{scope:'col'},x)))),$('tbody',{},r.map(x=>$('tr',{},x.map((y,i)=>$('td',{},i&&h[0]==='Meaning'?$('code',{},y):y)))))));
+ show($('h1',{},'Reference'),$('p',{},'This app runs its own small search engine on simulated logs. It is made for practice and supports a part of each language. A real system can do much more.'),
+ $('h2',{},'What works in this app'),REF.map(([n,r])=>[$('h3',{},n),tb(['Part','Supported'],r)]),
+ $('h2',{},'The same field in both languages'),$('p',{},'Each company names its fields in its own way. The SPL names here follow common security names. In your job, look at one event first and use the names that you see.'),LOGS.map(L=>[$('h3',{},L[4]),tb(['Meaning','SPL: index='+L[2],'KQL: '+L[1]],L[5].map(c=>[MEAN[L[0]+'.'+c[0]]||MEAN[c[0]],c[3],c[1]]))]),
+ $('h2',{},'How a real system is different'),$('ul',{},DIFF.map(x=>$('li',{},x))))};
+go('home');
+for(const ms of[50,200,600,1500,4000])setTimeout(()=>{if(join()&&document.querySelector('[data-home]'))go('home')},ms);
+</script></body></html>
